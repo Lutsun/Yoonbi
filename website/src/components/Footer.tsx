@@ -5,7 +5,7 @@ import { NAV_LINKS } from '../config/navLinks'
 
 export default function Footer() {
   return (
-    <footer className="bg-deep text-white dark:border-t dark:border-white/10">
+    <footer className="overflow-hidden bg-deep text-white dark:border-t dark:border-white/10">
       <div className="mx-auto max-w-7xl px-5 pt-20 pb-10 sm:px-8">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
@@ -66,6 +66,14 @@ export default function Footer() {
           </p>
         </div>
       </div>
+      {/* Le mot-symbole en très grand, coupé par le bas de la page. */}
+      <p
+        aria-hidden
+        className="-mb-[0.2em] text-center text-[25vw] leading-[0.8] font-extrabold tracking-[-0.07em] select-none"
+      >
+        <span className="text-white/[0.07]">Yoon</span>
+        <span className="text-brand/25">bi</span>
+      </p>
     </footer>
   )
 }

@@ -1,58 +1,71 @@
 import { motion } from 'framer-motion'
-import { Clock3, MapPin, Wallet } from 'lucide-react'
-import homeShotDark from '../assets/screenshots/home-dark.webp'
-import homeShot from '../assets/screenshots/home.webp'
-import RouteLine from './RouteLine'
+import { BusFront, Clock3, MapPin, TrainFront, Wallet } from 'lucide-react'
+import model640 from '../assets/images/mannequin-640.webp'
+import model from '../assets/images/mannequin.webp'
+import { NETWORK_FACTS } from '../config/network'
 import Button from './Button'
-import SmartphoneMockup from './SmartphoneMockup'
+import RouteLine from './RouteLine'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
-// Les cartes flottantes reprennent des valeurs réelles affichées par l'app
-// pour le trajet Liberté 6 → Place de la Nation (voir les captures).
-function FloatingCard({
+// Cartes flottantes : valeurs réelles affichées par l'app pour le trajet
+// Liberté 6 → Place de la Nation (voir les captures du site).
+function FloatCard({
   children,
   className,
   delay,
+  drift = 8,
 }: {
   children: React.ReactNode
   className: string
   delay: number
+  drift?: number
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14, scale: 0.96 }}
+      initial={{ opacity: 0, y: 18, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ delay, duration: 0.7, ease }}
-      className={`absolute z-20 rounded-2xl bg-card/95 p-3.5 shadow-[0_24px_48px_-20px_rgba(17,17,17,0.35),0_0_0_1px_var(--color-line)] backdrop-blur ${className}`}
+      transition={{ delay, duration: 0.8, ease }}
+      className={`absolute z-20 ${className}`}
     >
-      {children}
+      <motion.div
+        animate={{ y: [0, -drift, 0] }}
+        transition={{ duration: 5 + drift / 3, repeat: Infinity, ease: 'easeInOut', delay: delay + 0.6 }}
+        className="rounded-2xl bg-white p-3.5 text-ink shadow-[0_30px_60px_-24px_rgba(0,0,0,0.55)] ring-1 ring-black/5"
+      >
+        {children}
+      </motion.div>
     </motion.div>
   )
 }
 
 export default function Hero() {
   return (
-    <section id="accueil" className="relative overflow-hidden pt-[6.5rem] pb-16 sm:pt-32 lg:pb-24">
-      {/* La vraie ligne BRT B1, de Guédiawaye à Petersen, tracée derrière le téléphone. */}
-      <RouteLine className="pointer-events-none absolute top-[60%] right-[-30%] h-[80%] w-auto opacity-90 sm:right-[-12%] lg:top-[4%] lg:right-[-4%] lg:h-[118%]" />
-
-      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-8">
-        <div className="lg:col-span-6 xl:col-span-6">
+    <section id="accueil" className="relative overflow-hidden pt-28 pb-14 sm:pt-36 lg:pb-20">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-6">
+        <div className="relative z-10 lg:col-span-6">
           <motion.h1
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease }}
-            className="display text-[clamp(2.9rem,9vw,5.75rem)]"
+            transition={{ duration: 0.9, ease }}
+            className="display text-[clamp(2.9rem,9vw,5.6rem)]"
           >
-            Le Sénégal se déplace autrement.
+            Le Sénégal se déplace{' '}
+            <span
+              aria-hidden
+              className="relative top-[-0.08em] mx-[0.04em] inline-flex h-[0.78em] items-center gap-[0.12em] rounded-full bg-brand px-[0.22em] align-middle text-ink"
+            >
+              <BusFront className="h-[0.46em] w-[0.46em]" strokeWidth={2.6} />
+              <TrainFront className="h-[0.46em] w-[0.46em]" strokeWidth={2.6} />
+            </span>{' '}
+            autrement.
           </motion.h1>
 
           <motion.p
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.12, duration: 0.8, ease }}
-            className="lede mt-7 max-w-[34rem] sm:text-[1.1875rem]"
+            className="lede mt-7 max-w-[33rem] sm:text-[1.1875rem]"
           >
             Découvrez une nouvelle façon de vous déplacer. YOONBI vous accompagne dans vos trajets en transport en
             commun et vous aide à trouver le meilleur chemin vers votre destination.
@@ -70,48 +83,66 @@ export default function Hero() {
             </Button>
           </motion.div>
 
-          <motion.p
+          <motion.dl
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.5, duration: 0.8 }}
-            className="mt-10 flex items-center gap-2.5 text-sm font-semibold text-ink-faint"
+            transition={{ delay: 0.55, duration: 0.8 }}
+            className="mt-12 grid max-w-[30rem] grid-cols-3 divide-x divide-fg/10 border-t border-fg/10 pt-6"
           >
-            <span aria-hidden className="h-2 w-2 rounded-full bg-brand" />
-            Move smarter. Travel easier.
-          </motion.p>
+            {NETWORK_FACTS.map((f) => (
+              <div key={f.label} className="px-4 first:pl-0">
+                <dt className="sr-only">{f.label}</dt>
+                <dd className="text-[1.75rem] leading-none font-extrabold tracking-[-0.04em] sm:text-[2rem]">{f.value}</dd>
+                <dd aria-hidden className="mt-1.5 text-[0.8125rem] leading-snug font-semibold text-ink-faint">
+                  {f.label}
+                </dd>
+              </div>
+            ))}
+          </motion.dl>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[22rem] lg:col-span-6 lg:max-w-none">
-          <div className="relative mx-auto w-[74%] max-w-[20rem] sm:w-[62%] lg:w-[23rem]">
-            <motion.div
-              initial={{ opacity: 0, y: 60, rotate: 0 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15, duration: 1.1, ease }}
-              style={{ perspective: 1600 }}
-            >
-              <motion.div
-                animate={{ y: [0, -10, 0] }}
-                transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-                // Rotations passées à Framer Motion : il compose lui-même la
-                // transformation avec le flottement vertical.
-                style={{ rotateY: -14, rotateX: 6, rotateZ: 2 }}
-                className="[transform-style:preserve-3d]"
-              >
-                <SmartphoneMockup
-                  src={homeShot}
-                  srcDark={homeShotDark}
-                  alt="L'écran d'accueil de YOONBI : la carte de Liberté 6 avec les arrêts de bus et du BRT autour de vous, et le champ « Où allez-vous ? »"
-                />
-              </motion.div>
-            </motion.div>
+        {/* La scène : un panneau noir, la ligne BRT B1 en vert, et le mannequin
+            qui en dépasse par le haut. */}
+        <div className="relative lg:col-span-6">
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1, duration: 1, ease }}
+            className="relative mx-auto mt-14 aspect-[5/5.4] w-full max-w-[34rem] sm:mt-20 lg:mt-10"
+          >
+            <div className="absolute inset-0 overflow-hidden rounded-[2.75rem] bg-[#111111] ring-1 ring-white/5 dark:bg-[#161d19] dark:ring-white/10">
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-[radial-gradient(70%_60%_at_60%_30%,rgba(25,182,83,0.42),transparent_70%)]"
+              />
+              <RouteLine
+                stopFill="#111111"
+                stopStroke="#19B653"
+                className="absolute -top-[6%] -right-[22%] h-[118%] w-auto opacity-70"
+              />
+            </div>
 
-            <FloatingCard delay={0.9} className="top-[14%] -left-[12%] w-[13.5rem] sm:-left-[46%] lg:-left-[52%]">
+            <motion.img
+              src={model}
+              srcSet={`${model640} 640w, ${model} 1024w`}
+              sizes="(min-width: 1024px) 560px, 92vw"
+              alt="Une jeune femme en t-shirt vert montre l'application YOONBI ouverte sur son téléphone, avec la carte des arrêts de Dakar"
+              width={1024}
+              height={1536}
+              fetchPriority="high"
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 1.1, ease }}
+              className="absolute bottom-0 left-[2%] z-10 w-[96%] max-w-none rounded-b-[2.75rem]"
+            />
+
+            <FloatCard delay={1} className="top-[24%] -left-[4%] w-[12.5rem] sm:-left-[10%] sm:w-[13.5rem]">
               <div className="flex items-center gap-2.5">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-wash text-brand-deep">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#e9f7ee] text-[#0d7a37]">
                   <MapPin size={18} strokeWidth={2.4} />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[0.6875rem] font-semibold text-ink-faint">Arrêt le plus proche</p>
+                  <p className="text-[0.6875rem] font-semibold text-[#737c77]">Arrêt le plus proche</p>
                   <p className="truncate text-sm font-extrabold">Liberté 6, à 192 m</p>
                 </div>
               </div>
@@ -120,32 +151,42 @@ export default function Hero() {
                 <span className="rounded-md bg-[#1D4ED8] px-1.5 py-0.5 text-[0.6875rem] font-bold text-white">121</span>
                 <span className="rounded-md bg-[#1D4ED8] px-1.5 py-0.5 text-[0.6875rem] font-bold text-white">319</span>
               </div>
-            </FloatingCard>
+            </FloatCard>
 
-            <FloatingCard delay={1.1} className="top-[52%] -right-[24%] hidden w-[14.5rem] sm:block sm:-right-[40%] lg:-right-[30%]">
-              <div className="flex items-start gap-2.5">
+            <FloatCard delay={1.2} drift={10} className="top-[58%] -right-[3%] hidden w-[14rem] sm:block sm:-right-[8%]">
+              <div className="flex items-center gap-2.5">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#00A99D] text-sm font-extrabold text-white">
                   B1
                 </span>
-                <div>
-                  <p className="text-sm leading-snug font-extrabold">Direction Petersen</p>
-                  <p className="mt-0.5 text-[0.8125rem] leading-snug text-ink-soft">Descendre à Place de la Nation, dans 6 arrêts</p>
+                <div className="min-w-0">
+                  <p className="text-sm leading-snug font-extrabold">Place de la Nation</p>
+                  <p className="text-[0.75rem] font-semibold text-[#737c77]">Encore 4 arrêts</p>
                 </div>
               </div>
-            </FloatingCard>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#e2e8e4]">
+                <motion.div
+                  initial={{ width: '8%' }}
+                  animate={{ width: '42%' }}
+                  transition={{ delay: 1.8, duration: 1.6, ease }}
+                  className="h-full rounded-full bg-[#00A99D]"
+                />
+              </div>
+            </FloatCard>
 
-            <FloatingCard delay={1.3} className="-bottom-[4%] -left-[6%] flex gap-4 sm:-left-[28%]">
-              <div className="flex items-center gap-2">
-                <Clock3 size={17} className="text-brand-deep" strokeWidth={2.4} />
-                <span className="text-[0.9375rem] font-extrabold">25 min</span>
+            <FloatCard delay={1.4} drift={6} className="bottom-[7%] -left-[2%] sm:-left-[7%]">
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <Clock3 size={17} className="text-[#0d7a37]" strokeWidth={2.4} />
+                  <span className="text-[0.9375rem] font-extrabold">25 min</span>
+                </div>
+                <span aria-hidden className="h-5 w-px bg-[#e2e8e4]" />
+                <div className="flex items-center gap-2">
+                  <Wallet size={17} className="text-[#0d7a37]" strokeWidth={2.4} />
+                  <span className="text-[0.9375rem] font-extrabold">400 FCFA</span>
+                </div>
               </div>
-              <span aria-hidden className="w-px self-stretch bg-line" />
-              <div className="flex items-center gap-2">
-                <Wallet size={17} className="text-brand-deep" strokeWidth={2.4} />
-                <span className="text-[0.9375rem] font-extrabold">400 FCFA</span>
-              </div>
-            </FloatingCard>
-          </div>
+            </FloatCard>
+          </motion.div>
         </div>
       </div>
     </section>

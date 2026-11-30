@@ -82,6 +82,15 @@
   }
 }
 
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 @layer components {
   /* Titres d'affichage : serrés, très gras, comme le mot-symbole du logo. */
   .display {

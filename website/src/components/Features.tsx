@@ -1,45 +1,85 @@
-import { motion, useScroll, useSpring } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { BusFront, MapPinned, Navigation, Route } from 'lucide-react'
-import { useRef } from 'react'
 import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+import detailShotDark from '../assets/screenshots/detail-dark.webp'
+import detailShot from '../assets/screenshots/detail.webp'
+import homeShotDark from '../assets/screenshots/home-dark.webp'
+import homeShot from '../assets/screenshots/home.webp'
+import navShotDark from '../assets/screenshots/nav-dark.webp'
+import navShot from '../assets/screenshots/nav.webp'
 
-type Feature = { icon: LucideIcon; title: string; text: string; detail: string }
+// Un extrait d'une vraie capture de l'app, cadré sur la partie utile
+// (la carte, les étapes, le bandeau de guidage), dans le thème du site.
+function ScreenCrop({
+  light,
+  dark,
+  position,
+  alt,
+  className = '',
+}: {
+  light: string
+  dark: string
+  position: string
+  alt: string
+  className?: string
+}) {
+  const img = 'absolute inset-0 h-full w-full object-cover'
+  return (
+    <div className={`relative overflow-hidden rounded-[1.5rem] ring-1 ring-fg/10 ${className}`}>
+      <img src={light} alt={alt} loading="lazy" decoding="async" className={`${img} dark:hidden`} style={{ objectPosition: position }} />
+      <img src={dark} alt={alt} loading="lazy" decoding="async" className={`${img} hidden dark:block`} style={{ objectPosition: position }} />
+    </div>
+  )
+}
 
-// Les quatre fonctions suivent l'ordre d'un trajet : on trouve l'arrêt, on
-// choisit l'itinéraire, on se laisse guider, on s'informe sur la ligne. D'où
-// leur présentation en stations le long d'une ligne.
-const FEATURES: Feature[] = [
-  {
-    icon: MapPinned,
-    title: 'Arrêts à proximité',
-    text: "Repérez sur la carte les arrêts autour de vous et les lignes qui s'y arrêtent, pour savoir d'où partir.",
-    detail: 'Distance à pied jusqu’à chaque arrêt',
-  },
-  {
-    icon: Route,
-    title: 'Itinéraires intelligents',
-    text: 'Indiquez votre destination : YOONBI compare les trajets possibles, avec ou sans correspondance, et recommande le plus adapté.',
-    detail: 'Durée et prix connus avant de partir',
-  },
-  {
-    icon: Navigation,
-    title: 'Navigation simplifiée',
-    text: "Suivez votre trajet étape par étape : où marcher, quelle ligne prendre, combien d'arrêts avant de descendre.",
-    detail: 'Nouvel itinéraire si vous changez de route',
-  },
-  {
-    icon: BusFront,
-    title: 'Informations transport',
-    text: 'Consultez chaque ligne, ses arrêts, ses horaires et ses tarifs, et signalez un problème rencontré sur le réseau.',
-    detail: 'BRT, Dakar Dem Dikk, Tata AFTU et TER',
-  },
+function Cell({
+  icon: Icon,
+  title,
+  text,
+  children,
+  className = '',
+  delay = 0,
+}: {
+  icon: LucideIcon
+  title: string
+  text: string
+  children: ReactNode
+  className?: string
+  delay?: number
+}) {
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ delay, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      className={`group flex flex-col overflow-hidden rounded-[2rem] bg-mist p-6 ring-1 ring-fg/[0.06] sm:p-8 ${className}`}
+    >
+      <div className="flex items-start gap-4">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand text-ink transition-transform duration-300 group-hover:-rotate-6">
+          <Icon size={22} strokeWidth={2.3} aria-hidden />
+        </span>
+        <div>
+          <h3 className="text-[1.375rem] leading-tight font-extrabold tracking-[-0.025em] sm:text-[1.5rem]">{title}</h3>
+          <p className="mt-2 max-w-[30rem] leading-relaxed text-ink-soft">{text}</p>
+        </div>
+      </div>
+      <div className="mt-7 flex-1">{children}</div>
+    </motion.article>
+  )
+}
+
+// Tarifs tels que l'app les calcule (services/fares.ts) : officiels pour le
+// BRT et le TER, estimations publiées pour Dakar Dem Dikk et Tata AFTU.
+const FARES = [
+  { network: 'BRT', color: '#00A99D', fare: '400 F dans une zone, 500 F au-delà' },
+  { network: 'TER', color: '#7C3AED', fare: '500 F par zone, AIBD de 3 000 à 4 000 F' },
+  { network: 'Dakar Dem Dikk', color: '#1D4ED8', fare: 'environ 150 à 250 F' },
+  { network: 'Tata AFTU', color: '#F59E0B', fare: 'environ 150 à 300 F' },
 ]
 
 export default function Features() {
-  const ref = useRef<HTMLOListElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 80%', 'end 60%'] })
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 })
-
   return (
     <section id="fonctionnalites" className="py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -50,34 +90,73 @@ export default function Features() {
           </p>
         </div>
 
-        <ol ref={ref} className="relative mt-16 grid gap-12 sm:mt-20 lg:grid-cols-4 lg:gap-8">
-          {/* La ligne : grise, puis verte à mesure que la page défile. */}
-          <span aria-hidden className="absolute top-2 bottom-2 left-[1.625rem] w-[3px] rounded-full bg-line lg:top-[1.5625rem] lg:right-[12%] lg:bottom-auto lg:left-[1.625rem] lg:h-[3px] lg:w-auto" />
-          <motion.span
-            aria-hidden
-            style={{ scaleY: progress }}
-            className="absolute top-2 bottom-2 left-[1.625rem] w-[3px] origin-top rounded-full bg-brand lg:hidden"
-          />
-          <motion.span
-            aria-hidden
-            style={{ scaleX: progress }}
-            className="absolute top-[1.5625rem] right-[12%] left-[1.625rem] hidden h-[3px] origin-left rounded-full bg-brand lg:block"
-          />
+        <div className="mt-14 grid gap-5 sm:mt-16 lg:grid-cols-12">
+          <Cell
+            icon={MapPinned}
+            title="Arrêts à proximité"
+            text="Repérez sur la carte les arrêts autour de vous et les lignes qui s'y arrêtent, avec la distance à pied jusqu'à chacun."
+            className="lg:col-span-7"
+          >
+            <ScreenCrop
+              light={homeShot}
+              dark={homeShotDark}
+              position="50% 38%"
+              alt="Carte YOONBI autour de Liberté 6, avec les arrêts de bus et du BRT"
+              className="h-64 sm:h-80"
+            />
+          </Cell>
 
-          {FEATURES.map(({ icon: Icon, title, text, detail }) => (
-            <li key={title} className="group relative pl-20 lg:pl-0">
-              <span className="absolute top-0 left-0 grid h-[3.25rem] w-[3.25rem] place-items-center rounded-full border-[3px] border-fg bg-surface text-fg transition-colors duration-300 group-hover:border-ink group-hover:bg-brand group-hover:text-ink lg:relative">
-                <Icon size={22} strokeWidth={2.2} aria-hidden />
-              </span>
-              <h3 className="text-[1.375rem] font-extrabold tracking-[-0.025em] lg:mt-8">{title}</h3>
-              <p className="mt-3 max-w-[22rem] leading-relaxed text-ink-soft">{text}</p>
-              <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-brand-wash px-3 py-1.5 text-[0.8125rem] font-bold text-brand-deep">
-                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-brand" />
-                {detail}
-              </p>
-            </li>
-          ))}
-        </ol>
+          <Cell
+            icon={Route}
+            title="Itinéraires intelligents"
+            text="Indiquez votre destination : YOONBI compare les trajets possibles et vous donne la durée et le prix avant de partir."
+            className="lg:col-span-5"
+            delay={0.08}
+          >
+            <ScreenCrop
+              light={detailShot}
+              dark={detailShotDark}
+              position="50% 72%"
+              alt="Étapes d'un itinéraire YOONBI : marcher jusqu'à Liberté 6, prendre le B1, descendre à Place de la Nation"
+              className="h-64 sm:h-80"
+            />
+          </Cell>
+
+          <Cell
+            icon={Navigation}
+            title="Navigation simplifiée"
+            text="Suivez le trajet étape par étape : la ligne à prendre, les arrêts restants, et un nouvel itinéraire si vous changez de route."
+            className="lg:col-span-5"
+          >
+            <ScreenCrop
+              light={navShot}
+              dark={navShotDark}
+              position="50% 6%"
+              alt="Bandeau de guidage YOONBI : « Descendez à Place de la Nation, encore 4 arrêts »"
+              className="h-56 sm:h-64"
+            />
+          </Cell>
+
+          <Cell
+            icon={BusFront}
+            title="Informations transport"
+            text="Chaque ligne avec ses arrêts, ses horaires et ses tarifs. Et si quelque chose a changé sur le réseau, vous pouvez le signaler."
+            className="lg:col-span-7"
+            delay={0.08}
+          >
+            <ul className="divide-y divide-fg/10 rounded-[1.5rem] bg-card px-5 ring-1 ring-fg/10">
+              {FARES.map((f) => (
+                <li key={f.network} className="flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+                  <span className="flex items-center gap-2.5 font-extrabold">
+                    <span aria-hidden className="h-3 w-3 rounded-[4px]" style={{ background: f.color }} />
+                    {f.network}
+                  </span>
+                  <span className="text-[0.9375rem] font-semibold text-ink-soft sm:text-right">{f.fare}</span>
+                </li>
+              ))}
+            </ul>
+          </Cell>
+        </div>
       </div>
     </section>
   )

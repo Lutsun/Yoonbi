@@ -48,13 +48,20 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-300 ${
-        scrolled || open
-          ? 'bg-surface/85 shadow-[0_1px_0_var(--color-line)] backdrop-blur-xl backdrop-saturate-150'
-          : 'bg-transparent'
+      className={`fixed inset-x-0 top-0 z-50 transition-[padding] duration-300 ${
+        open ? 'bg-surface' : scrolled ? 'px-3 pt-3 sm:px-5' : ''
       }`}
     >
-      <nav aria-label="Navigation principale" className="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between px-5 sm:px-8">
+      {/* En haut de page, la barre se fond dans le héros ; au défilement, elle
+          devient une pilule flottante en verre dépoli. */}
+      <nav
+        aria-label="Navigation principale"
+        className={`mx-auto flex items-center justify-between transition-all duration-300 ease-out-soft ${
+          scrolled && !open
+            ? 'h-[3.75rem] max-w-6xl rounded-full bg-surface/80 pr-2 pl-4 shadow-[0_18px_40px_-24px_rgba(17,17,17,0.45)] ring-1 ring-fg/10 backdrop-blur-xl backdrop-saturate-150 sm:pl-5'
+            : 'h-[4.25rem] max-w-7xl px-5 sm:px-8'
+        }`}
+      >
         <a href="#accueil" aria-label="YOONBI, retour à l'accueil" onClick={() => setOpen(false)} className="shrink-0">
           <Logo className="h-8 sm:h-9" />
         </a>
