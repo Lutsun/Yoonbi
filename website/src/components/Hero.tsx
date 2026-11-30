@@ -1,4 +1,5 @@
 import { Clock3, Wallet } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { SCREENS } from '../config/screens'
 import Button from './Button'
 import Phone from './Phone'
@@ -12,6 +13,27 @@ const CHIPS = [
 ]
 
 export default function Hero() {
+  // Profondeur au défilement : les téléphones latéraux remontent plus vite
+  // que celui du centre. Une variable CSS mise à jour une fois par image.
+  const stage = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const p = Math.min(1, window.scrollY / 700)
+      stage.current?.style.setProperty('--hp', String(p))
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(frame)
+    }
+  }, [])
+
   return (
     <section id="accueil" className="overflow-hidden">
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pt-12 pb-20 sm:px-8 sm:pt-20 lg:grid-cols-12 lg:gap-10 lg:pb-28">
@@ -27,8 +49,8 @@ export default function Hero() {
           </p>
           <div className="animate-rise mt-9 flex flex-col gap-3 [animation-delay:0.2s] sm:flex-row">
             <Button>Essayer Yoonbi</Button>
-            <Button href="#fonctionnalites" variant="outline">
-              Découvrir l'application
+            <Button href="#comment-ca-marche" variant="outline">
+              Voir comment ça marche
             </Button>
           </div>
           <div className="animate-rise mt-10 flex items-center gap-5 text-sm text-fg/60 [animation-delay:0.3s]">
@@ -46,18 +68,28 @@ export default function Hero() {
         {/* Trois écrans de l'app en éventail, sur un panneau vert pâle, avec les
             réseaux couverts autour. */}
         <div className="lg:col-span-7">
-          <div className="relative mx-auto h-[30rem] max-w-[40rem] overflow-hidden rounded-[2.5rem] bg-[#e8f8ee] sm:h-[38rem] dark:bg-[#11261a]">
+          <div
+            ref={stage}
+            className="relative mx-auto h-[30rem] max-w-[40rem] overflow-hidden rounded-[2.5rem] bg-[#e8f8ee] sm:h-[38rem] dark:bg-[#11261a]"
+          >
             <div className="absolute inset-x-0 top-12 flex justify-center sm:top-16">
               <div className="relative w-[15rem] sm:w-[17.5rem]">
                 <Phone
                   screen={SCREENS.lines}
                   className="animate-rise absolute top-10 right-[62%] hidden w-[88%] -rotate-[8deg] [animation-delay:0.35s] sm:block"
+                  style={{ translate: '0 calc(var(--hp, 0) * -90px)' }}
                 />
                 <Phone
                   screen={SCREENS.nav}
                   className="animate-rise absolute top-10 left-[62%] hidden w-[88%] rotate-[8deg] [animation-delay:0.5s] sm:block"
+                  style={{ translate: '0 calc(var(--hp, 0) * -90px)' }}
                 />
-                <Phone screen={SCREENS.home} priority className="animate-rise relative z-10 [animation-delay:0.2s]" />
+                <Phone
+                  screen={SCREENS.home}
+                  priority
+                  className="animate-rise relative z-10 [animation-delay:0.2s]"
+                  style={{ translate: '0 calc(var(--hp, 0) * 40px)' }}
+                />
               </div>
             </div>
 

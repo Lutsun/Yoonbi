@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 export type Theme = 'light' | 'dark'
 const KEY = 'yoonbi-theme'
@@ -22,4 +22,16 @@ export function useTheme() {
   }, [theme])
 
   return { theme, toggle }
+}
+
+// Suit le thème réellement affiché (classe « dark » sur <html>), y compris
+// quand il change depuis un autre composant.
+export function useIsDark() {
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
+  useEffect(() => {
+    const observer = new MutationObserver(() => setDark(document.documentElement.classList.contains('dark')))
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    return () => observer.disconnect()
+  }, [])
+  return dark
 }

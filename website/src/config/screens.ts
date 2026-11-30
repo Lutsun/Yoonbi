@@ -1,3 +1,5 @@
+import chooseDark from '../assets/screenshots/choose-dark.webp'
+import choose from '../assets/screenshots/choose.webp'
 import detailDark from '../assets/screenshots/detail-dark.webp'
 import detail from '../assets/screenshots/detail.webp'
 import homeDark from '../assets/screenshots/home-dark.webp'
@@ -8,6 +10,8 @@ import linesDark from '../assets/screenshots/lines-dark.webp'
 import lines from '../assets/screenshots/lines.webp'
 import navDark from '../assets/screenshots/nav-dark.webp'
 import nav from '../assets/screenshots/nav.webp'
+import searchDark from '../assets/screenshots/search-dark.webp'
+import search from '../assets/screenshots/search.webp'
 
 // Les vraies captures de l'application (simulateur iPhone, novembre 2026),
 // en thème clair et sombre : le site montre celles du thème choisi.
@@ -18,6 +22,16 @@ export const SCREENS = {
     light: home,
     dark: homeDark,
     alt: "Écran d'accueil de Yoonbi : la carte autour de Liberté 6 avec les arrêts de bus et du BRT, et le champ « Où allez-vous ? »",
+  },
+  search: {
+    light: search,
+    dark: searchDark,
+    alt: 'Recherche de destination dans Yoonbi : le départ est votre position, avec les arrêts proches suggérés et leur distance à pied',
+  },
+  choose: {
+    light: choose,
+    dark: chooseDark,
+    alt: 'Choix du trajet dans Yoonbi : 25 min, 400 FCFA, recommandé, 3 min à pied, le B1, puis 6 min à pied, sans correspondance',
   },
   detail: {
     light: detail,
