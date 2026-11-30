@@ -6,10 +6,10 @@ import Phone from './Phone'
 
 // Les réseaux, avec la couleur que l'app leur donne sur la carte.
 const CHIPS = [
-  { label: 'BRT', color: 'bg-brt', pos: 'top-[9%] left-[4%]', delay: '0.9s' },
+  { label: 'BRT', color: 'bg-brt', pos: 'top-[7%] left-[4%]', delay: '0.9s' },
   { label: 'Dakar Dem Dikk', color: 'bg-ddd', pos: 'top-[20%] right-[3%]', delay: '1.05s' },
-  { label: 'Tata AFTU', color: 'bg-aftu', pos: 'bottom-[30%] left-[1%]', delay: '1.2s' },
-  { label: 'TER', color: 'bg-ter', pos: 'bottom-[38%] right-[6%]', delay: '1.35s' },
+  { label: 'Tata AFTU', color: 'bg-aftu', pos: 'bottom-[12%] left-[3%]', delay: '1.2s' },
+  { label: 'TER', color: 'bg-ter', pos: 'bottom-[20%] right-[4%]', delay: '1.35s' },
 ]
 
 export default function Hero() {
@@ -70,25 +70,27 @@ export default function Hero() {
         <div className="lg:col-span-7">
           <div
             ref={stage}
-            className="relative mx-auto h-[30rem] max-w-[40rem] overflow-hidden rounded-[2.5rem] bg-[#e8f8ee] sm:h-[38rem] dark:bg-[#11261a]"
+            className="relative mx-auto h-[33rem] max-w-[40rem] overflow-hidden rounded-[2.5rem] bg-[#e8f8ee] sm:h-[43rem] dark:bg-[#11261a]"
           >
-            <div className="absolute inset-x-0 top-12 flex justify-center sm:top-16">
-              <div className="relative w-[15rem] sm:w-[17.5rem]">
+            {/* Les téléphones tiennent entièrement dans le panneau : aucune
+                capture n'est coupée. */}
+            <div className="absolute inset-x-0 top-8 flex justify-center sm:top-12">
+              <div className="relative w-[13.5rem] sm:w-[16.5rem]">
                 <Phone
                   screen={SCREENS.lines}
-                  className="animate-rise absolute top-10 right-[62%] hidden w-[88%] -rotate-[8deg] [animation-delay:0.35s] sm:block"
-                  style={{ translate: '0 calc(var(--hp, 0) * -90px)' }}
+                  className="animate-rise absolute top-12 right-[60%] hidden w-[86%] -rotate-[8deg] [animation-delay:0.35s] sm:block"
+                  style={{ translate: '0 calc(var(--hp, 0) * -50px)' }}
                 />
                 <Phone
-                  screen={SCREENS.nav}
-                  className="animate-rise absolute top-10 left-[62%] hidden w-[88%] rotate-[8deg] [animation-delay:0.5s] sm:block"
-                  style={{ translate: '0 calc(var(--hp, 0) * -90px)' }}
+                  screen={SCREENS.detail}
+                  className="animate-rise absolute top-12 left-[60%] hidden w-[86%] rotate-[8deg] [animation-delay:0.5s] sm:block"
+                  style={{ translate: '0 calc(var(--hp, 0) * -50px)' }}
                 />
                 <Phone
-                  screen={SCREENS.home}
+                  screen={SCREENS.network}
                   priority
                   className="animate-rise relative z-10 [animation-delay:0.2s]"
-                  style={{ translate: '0 calc(var(--hp, 0) * 40px)' }}
+                  style={{ translate: '0 calc(var(--hp, 0) * 24px)' }}
                 />
               </div>
             </div>

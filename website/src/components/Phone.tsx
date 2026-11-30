@@ -8,6 +8,8 @@ type Props = {
   screen?: Screen
   screens?: Screen[]
   active?: number
+  /** « fade » : fondu sur place ; « slide » : l'écran glisse, comme une page qui tourne. */
+  mode?: 'fade' | 'slide'
   /** « auto » suit le thème du site ; « light » / « dark » forcent celui de l'app. */
   theme?: PhoneTheme
   className?: string
@@ -16,49 +18,64 @@ type Props = {
   priority?: boolean
 }
 
-// Un iPhone sobre autour de vraies captures de l'app. Avec plusieurs écrans,
-// on passe de l'un à l'autre en fondu, comme dans l'application. Les captures
-// contiennent déjà la barre d'état et l'îlot dynamique.
-export default function Phone({ screen, screens, active = 0, theme = 'auto', className = '', style, priority = false }: Props) {
+// Un iPhone sobre autour de vraies captures de l'app, toujours affichées en
+// entier (même proportion que l'écran de l'iPhone). Les captures contiennent
+// déjà la barre d'état et l'îlot dynamique.
+export default function Phone({
+  screen,
+  screens,
+  active = 0,
+  mode = 'fade',
+  theme = 'auto',
+  className = '',
+  style,
+  priority = false,
+}: Props) {
   const list = screens ?? (screen ? [screen] : [])
 
   const lightClass = theme === 'auto' ? 'dark:hidden' : theme === 'dark' ? 'hidden' : ''
   const darkClass = theme === 'auto' ? 'hidden dark:block' : theme === 'light' ? 'hidden' : ''
 
+  const placement = (i: number) => {
+    if (i === active) return 'translate-x-0 scale-100 opacity-100'
+    if (mode === 'fade') return 'scale-[1.04] opacity-0'
+    return i < active ? '-translate-x-[18%] scale-95 opacity-0' : 'translate-x-[18%] scale-95 opacity-0'
+  }
+
   return (
     <div
-      className={`rounded-[14%/6.6%] bg-black p-[2.6%] shadow-[0_40px_80px_-40px_rgba(17,17,17,0.5)] ring-1 ring-black/10 dark:shadow-[0_40px_80px_-40px_rgba(0,0,0,0.9)] dark:ring-white/15 ${className}`}
+      className={`rounded-[14%/6.5%] bg-black p-[2.6%] shadow-[0_50px_90px_-40px_rgba(17,17,17,0.55)] ring-1 ring-black/10 dark:shadow-[0_50px_90px_-40px_rgba(0,0,0,0.95)] dark:ring-white/15 ${className}`}
       style={style}
     >
-      <div className="relative aspect-[860/1864] overflow-hidden rounded-[11.5%/5.4%] bg-black">
+      <div className="relative aspect-[860/1864] overflow-hidden rounded-[11.6%/5.35%] bg-black">
         {list.map((s, i) => {
           const shown = i === active
+          const single = s.light === s.dark
+          const img = (src: string, cls: string, lazy: boolean) => (
+            <img
+              src={src}
+              alt={shown ? s.alt : ''}
+              width={860}
+              height={1864}
+              loading={lazy ? 'lazy' : 'eager'}
+              decoding="async"
+              className={`absolute inset-0 h-full w-full object-cover object-top ${cls}`}
+            />
+          )
           return (
             <div
-              key={s.light}
+              key={s.light + i}
               aria-hidden={!shown}
-              className={`absolute inset-0 transition-[opacity,scale] duration-500 ease-out ${
-                shown ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0'
-              }`}
+              className={`absolute inset-0 transition-[opacity,translate,scale] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${placement(i)}`}
             >
-              <img
-                src={s.light}
-                alt={shown ? s.alt : ''}
-                width={860}
-                height={1864}
-                loading={priority && i === 0 ? 'eager' : 'lazy'}
-                decoding="async"
-                className={`block h-full w-full object-cover ${lightClass}`}
-              />
-              <img
-                src={s.dark}
-                alt={shown ? s.alt : ''}
-                width={860}
-                height={1864}
-                loading="lazy"
-                decoding="async"
-                className={`block h-full w-full object-cover ${darkClass}`}
-              />
+              {single
+                ? img(s.light, '', !(priority && i === 0))
+                : (
+                  <>
+                    {img(s.light, lightClass, !(priority && i === 0))}
+                    {img(s.dark, darkClass, true)}
+                  </>
+                )}
             </div>
           )
         })}

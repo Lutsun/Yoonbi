@@ -1,4 +1,4 @@
-import { Check, List, MapPinned, Moon, Navigation, Sun, TramFront } from 'lucide-react'
+import { Check, List, Map as MapIcon, MapPinned, Moon, Navigation, Sun, TramFront } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { SCREENS, type Screen } from '../config/screens'
@@ -21,6 +21,22 @@ type Tab = {
 }
 
 const TABS: Tab[] = [
+  {
+    id: 'reseau',
+    label: 'Le réseau',
+    icon: MapIcon,
+    title: 'Tout Dakar sur une seule carte.',
+    text: 'Les arrêts des quatre réseaux réunis : le BRT en turquoise, Dakar Dem Dikk en bleu, Tata AFTU en orange et les gares du TER, de Dakar à l’AIBD.',
+    points: [
+      '122 arrêts et gares sur la carte',
+      'Chaque réseau dans sa couleur',
+      'Un arrêt touché affiche ses lignes',
+    ],
+    screen: SCREENS.network,
+    tab: 'bg-fg text-bg',
+    accent: 'bg-fg/10 text-fg',
+    panel: 'bg-[#e6ebf5] dark:bg-[#121a2b]',
+  },
   {
     id: 'carte',
     label: 'La carte',
@@ -197,7 +213,8 @@ export default function FeatureExplorer() {
                   <span
                     ref={bar}
                     aria-hidden
-                    className="absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-current opacity-40"
+                    className="absolute inset-x-0 bottom-0 h-[3px] origin-left bg-current opacity-40"
+                    style={{ transform: 'scaleX(0)' }}
                   />
                 )}
               </button>
@@ -234,32 +251,40 @@ export default function FeatureExplorer() {
 
           <div className="order-first lg:order-none lg:col-span-7">
             <div
-              className={`relative h-[32rem] overflow-hidden rounded-[2.5rem] transition-colors duration-700 sm:h-[38rem] ${tab.panel}`}
+              className={`relative flex justify-center overflow-hidden rounded-[2.5rem] px-6 pt-20 pb-10 transition-colors duration-700 sm:pt-20 sm:pb-12 ${tab.panel}`}
             >
-              {/* Aperçu de l'app en clair ou en sombre, sans changer le site. */}
-              <div className="absolute top-5 right-5 z-10 flex rounded-full bg-bg/85 p-1 text-sm font-semibold backdrop-blur">
-                {(['light', 'dark'] as const).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => {
-                      setAuto(false)
-                      setPhoneTheme(t)
-                    }}
-                    aria-pressed={shownTheme === t}
-                    className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors ${
-                      shownTheme === t ? 'bg-fg text-bg' : 'text-fg/60 hover:text-fg'
-                    }`}
-                  >
-                    {t === 'light' ? <Sun size={14} aria-hidden /> : <Moon size={14} aria-hidden />}
-                    {t === 'light' ? 'Clair' : 'Sombre'}
-                  </button>
-                ))}
-              </div>
+              {/* Aperçu de l'app en clair ou en sombre, sans changer le site.
+                  Masqué pour une capture qui n'existe qu'en sombre. */}
+              {tab.screen.light !== tab.screen.dark && (
+                <div className="absolute top-5 right-5 z-10 flex rounded-full bg-bg/85 p-1 text-sm font-semibold backdrop-blur">
+                  {(['light', 'dark'] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => {
+                        setAuto(false)
+                        setPhoneTheme(t)
+                      }}
+                      aria-pressed={shownTheme === t}
+                      className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors ${
+                        shownTheme === t ? 'bg-fg text-bg' : 'text-fg/60 hover:text-fg'
+                      }`}
+                    >
+                      {t === 'light' ? <Sun size={14} aria-hidden /> : <Moon size={14} aria-hidden />}
+                      {t === 'light' ? 'Clair' : 'Sombre'}
+                    </button>
+                  ))}
+                </div>
+              )}
 
-              <div className="absolute top-20 left-1/2 w-[16rem] -translate-x-1/2 sm:w-[19rem]">
-                <Phone screens={SCREEN_LIST} active={active} theme={phoneTheme} />
-              </div>
+              {/* Capture entière : la largeur suit la hauteur de l'écran. */}
+              <Phone
+                screens={SCREEN_LIST}
+                active={active}
+                theme={phoneTheme}
+                mode="slide"
+                className="w-[min(17.5rem,72vw,calc((100vh_-_12rem)/2.11))]"
+              />
             </div>
           </div>
         </div>

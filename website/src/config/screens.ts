@@ -9,6 +9,7 @@ import line from '../assets/screenshots/line.webp'
 import linesDark from '../assets/screenshots/lines-dark.webp'
 import lines from '../assets/screenshots/lines.webp'
 import navDark from '../assets/screenshots/nav-dark.webp'
+import networkDark from '../assets/screenshots/network-dark.webp'
 import nav from '../assets/screenshots/nav.webp'
 import searchDark from '../assets/screenshots/search-dark.webp'
 import search from '../assets/screenshots/search.webp'
@@ -18,6 +19,13 @@ import search from '../assets/screenshots/search.webp'
 export type Screen = { light: string; dark: string; alt: string }
 
 export const SCREENS = {
+  // Capture récente du réseau entier (thème sombre uniquement) : tous les
+  // arrêts du BRT, de Dakar Dem Dikk, de Tata AFTU et les gares du TER.
+  network: {
+    light: networkDark,
+    dark: networkDark,
+    alt: 'La carte de Dakar dans Yoonbi avec tous les arrêts : BRT en turquoise, Dakar Dem Dikk en bleu, Tata AFTU en orange et les gares du TER',
+  },
   home: {
     light: home,
     dark: homeDark,

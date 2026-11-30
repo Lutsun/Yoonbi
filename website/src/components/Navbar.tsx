@@ -59,7 +59,8 @@ export default function Navbar() {
       <span
         ref={progress}
         aria-hidden
-        className="absolute inset-x-0 -bottom-px h-[2px] origin-left scale-x-0 bg-green"
+        className="absolute inset-x-0 -bottom-px h-[2px] origin-left bg-green"
+        style={{ transform: 'scaleX(0)' }}
       />
       <nav aria-label="Navigation principale" className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
         <a href="#accueil" aria-label="Yoonbi, retour à l'accueil" onClick={() => setOpen(false)}>
