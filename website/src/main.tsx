@@ -1,4 +1,5 @@
-import '@fontsource-variable/manrope'
+import '@fontsource-variable/inter'
+import '@fontsource-variable/sora'
 import './index.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

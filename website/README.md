@@ -1,12 +1,17 @@
 # Site officiel YOONBI
 
-Le site vitrine de YOONBI : une page unique (React, Vite, Tailwind CSS,
-Framer Motion, Lucide), indépendante de l'application mobile (`../app`) et de
-la console d'administration (`../admin`).
+Le site vitrine de Yoonbi : une page unique (React, Vite, Tailwind CSS,
+Lucide), indépendante de l'application mobile (`../app`) et de la console
+d'administration (`../admin`).
+
+Il reprend l'identité de l'application : trois couleurs (le vert de la
+marque, le noir et le blanc), les polices Sora et Inter, le mot-symbole
+« Yoon » en vert et « bi » dans la couleur du texte, un thème clair et un
+thème sombre.
 
 Les écrans montrés dans les téléphones sont de vraies captures de
-l'application (`src/assets/screenshots`). Le tracé vert du héros est la ligne
-BRT B1 réelle, tirée de la base Yoonbi (`src/data/b1Route.ts`).
+l'application, en clair et en sombre (`src/assets/screenshots`, listées dans
+`src/config/screens.ts`).
 
 ## Adresse de l'application
 

@@ -1,46 +1,27 @@
 @import 'tailwindcss';
 
-/* Identité YOONBI : le vert, le noir et le blanc du logo. Le vert sert aux
-   grandes surfaces et aux boutons (toujours avec un texte noir, comme le « bi »
-   du logo) ; le vert profond, lisible sur blanc, aux petits textes. */
-/* Mode sombre : la classe « dark » sur <html>, posée avant l'affichage par le
+/* Thème sombre : classe « dark » sur <html>, posée avant l'affichage par le
    script de index.html (choix enregistré, sinon réglage du système). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* « ink » reste le noir du logo dans les deux thèmes (texte des boutons verts,
-   sections noires) ; « fg » et « surface » sont le texte et le fond de la page,
-   qui s'inversent en mode sombre. */
+/* Trois couleurs, comme l'application : le vert de la marque, le noir et le
+   blanc. Les gris ne sont que du noir (ou du blanc) en transparence. « fg » et
+   « bg » s'inversent avec le thème ; « green » ne change jamais. */
 @theme {
-  --color-brand: #19b653;
-  --color-brand-deep: #0d7a37;
-  --color-brand-wash: #e9f7ee;
-  --color-ink: #111111;
+  --color-green: #19b653;
+  --color-black: #111111;
+  --color-white: #ffffff;
   --color-fg: #111111;
-  --color-ink-soft: #464e4a;
-  --color-ink-faint: #737c77;
-  --color-surface: #ffffff;
-  --color-card: #ffffff;
-  --color-mist: #f4f7f5;
-  --color-line: #e2e8e4;
-  --color-deep: #111111;
+  --color-bg: #ffffff;
 
-  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-display: 'Sora Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 @layer base {
   .dark {
-    --color-brand-deep: #4fdc86;
-    --color-brand-wash: #133321;
-    --color-fg: #f1f5f2;
-    --color-ink-soft: #b4beb8;
-    --color-ink-faint: #8a958f;
-    --color-surface: #0d110f;
-    --color-card: #171d1a;
-    --color-mist: #121815;
-    --color-line: #26302b;
-    --color-deep: #070908;
+    --color-fg: #ffffff;
+    --color-bg: #111111;
     color-scheme: dark;
   }
 
@@ -56,54 +37,37 @@
   }
 
   body {
-    background: var(--color-surface);
+    background: var(--color-bg);
     color: var(--color-fg);
-    transition: background-color 0.3s ease, color 0.3s ease;
     font-family: var(--font-sans);
-    font-feature-settings: 'ss01', 'cv11';
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
-  /* Les ancres ne se cachent pas sous la barre de navigation collante. */
-  section[id] {
-    scroll-margin-top: 5rem;
-  }
-
-  :focus-visible {
-    outline: 3px solid var(--color-brand);
-    outline-offset: 3px;
-    border-radius: 6px;
-  }
-
-  ::selection {
-    background: var(--color-brand);
-    color: var(--color-ink);
-  }
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@layer components {
-  /* Titres d'affichage : serrés, très gras, comme le mot-symbole du logo. */
-  .display {
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    line-height: 0.98;
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
     text-wrap: balance;
   }
 
-  .lede {
-    color: var(--color-ink-soft);
-    font-size: 1.125rem;
-    line-height: 1.65;
+  p {
     text-wrap: pretty;
+  }
+
+  /* Les ancres ne passent pas sous la barre de navigation. */
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-green);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--color-green);
+    color: var(--color-black);
   }
 }
