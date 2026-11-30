@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { Clock3, MapPin, Wallet } from 'lucide-react'
+import homeShotDark from '../assets/screenshots/home-dark.webp'
 import homeShot from '../assets/screenshots/home.webp'
 import RouteLine from './RouteLine'
 import Button from './Button'
@@ -23,7 +24,7 @@ function FloatingCard({
       initial={{ opacity: 0, y: 14, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ delay, duration: 0.7, ease }}
-      className={`absolute z-20 rounded-2xl bg-white/95 p-3.5 shadow-[0_24px_48px_-20px_rgba(17,17,17,0.35),0_0_0_1px_rgba(17,17,17,0.05)] backdrop-blur ${className}`}
+      className={`absolute z-20 rounded-2xl bg-card/95 p-3.5 shadow-[0_24px_48px_-20px_rgba(17,17,17,0.35),0_0_0_1px_var(--color-line)] backdrop-blur ${className}`}
     >
       {children}
     </motion.div>
@@ -34,7 +35,7 @@ export default function Hero() {
   return (
     <section id="accueil" className="relative overflow-hidden pt-[6.5rem] pb-16 sm:pt-32 lg:pb-24">
       {/* La vraie ligne BRT B1, de Guédiawaye à Petersen, tracée derrière le téléphone. */}
-      <RouteLine className="pointer-events-none absolute top-[38%] right-[-30%] h-[95%] w-auto opacity-90 sm:right-[-12%] lg:top-[4%] lg:right-[-4%] lg:h-[118%]" />
+      <RouteLine className="pointer-events-none absolute top-[60%] right-[-30%] h-[80%] w-auto opacity-90 sm:right-[-12%] lg:top-[4%] lg:right-[-4%] lg:h-[118%]" />
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-6 xl:col-span-6">
@@ -98,6 +99,7 @@ export default function Hero() {
               >
                 <SmartphoneMockup
                   src={homeShot}
+                  srcDark={homeShotDark}
                   alt="L'écran d'accueil de YOONBI : la carte de Liberté 6 avec les arrêts de bus et du BRT autour de vous, et le champ « Où allez-vous ? »"
                 />
               </motion.div>

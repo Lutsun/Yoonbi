@@ -6,13 +6,14 @@ type Props = {
   /** Couleur du tracé — vert sur fond clair, noir sur fond vert. */
   stroke?: string
   stopFill?: string
+  stopStroke?: string
   /** Dessine la ligne au chargement plutôt qu'à l'apparition à l'écran. */
   onLoad?: boolean
 }
 
 // Le motif du site : le tracé réel de la ligne BRT B1, avec ses 24 stations,
 // qui se dessine une fois, comme un trajet qu'on suit du doigt sur la carte.
-export default function RouteLine({ className = '', stroke = '#19B653', stopFill = '#ffffff', onLoad = true }: Props) {
+export default function RouteLine({ className = '', stroke = '#19B653', stopFill = 'var(--color-surface)', stopStroke = 'var(--color-fg)', onLoad = true }: Props) {
   const trigger = onLoad
     ? { animate: { pathLength: 1, opacity: 1 } }
     : { whileInView: { pathLength: 1, opacity: 1 }, viewport: { once: true, amount: 0.3 } }
@@ -47,7 +48,7 @@ export default function RouteLine({ className = '', stroke = '#19B653', stopFill
           cy={stop.y}
           r={11}
           fill={stopFill}
-          stroke="#111111"
+          stroke={stopStroke}
           strokeWidth={5}
           initial={{ scale: 0, opacity: 0 }}
           {...(onLoad

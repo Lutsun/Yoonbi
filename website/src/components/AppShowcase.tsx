@@ -1,7 +1,10 @@
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useRef } from 'react'
+import detailShotDark from '../assets/screenshots/detail-dark.webp'
 import detailShot from '../assets/screenshots/detail.webp'
+import homeShotDark from '../assets/screenshots/home-dark.webp'
 import homeShot from '../assets/screenshots/home.webp'
+import navShotDark from '../assets/screenshots/nav-dark.webp'
 import navShot from '../assets/screenshots/nav.webp'
 import SmartphoneMockup from './SmartphoneMockup'
 
@@ -10,18 +13,21 @@ import SmartphoneMockup from './SmartphoneMockup'
 const SCREENS = [
   {
     src: homeShot,
+    srcDark: homeShotDark,
     title: 'Trouver',
     text: 'La carte des arrêts autour de vous et la recherche de destination.',
     alt: "Écran d'accueil de YOONBI : la carte avec les arrêts autour de Liberté 6 et le champ « Où allez-vous ? »",
   },
   {
     src: detailShot,
+    srcDark: detailShotDark,
     title: 'Choisir',
     text: "L'itinéraire étape par étape, avec la durée, le prix et les minutes de marche.",
     alt: 'Itinéraire YOONBI : 25 minutes, 400 FCFA, prendre le B1 direction Petersen et descendre à Place de la Nation',
   },
   {
     src: navShot,
+    srcDark: navShotDark,
     title: 'Suivre',
     text: "Le guidage en direct : la ligne à suivre, les arrêts restants, l'arrêt où descendre.",
     alt: 'Guidage YOONBI dans le BRT B1 : « Descendez à Place de la Nation, encore 4 arrêts, prochain : Liberté 1 »',
@@ -36,7 +42,7 @@ export default function AppShowcase() {
   const centerY = useTransform(scrollYProgress, [0, 1], [20, -60])
 
   return (
-    <section id="decouvrir" className="overflow-hidden bg-ink py-24 text-white sm:py-32">
+    <section id="decouvrir" className="overflow-hidden bg-deep py-24 text-white sm:py-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="display text-[clamp(2.4rem,6.5vw,4.75rem)]">Découvrez YOONBI en action.</h2>
@@ -60,7 +66,7 @@ export default function AppShowcase() {
                   animate={{ y: [0, -8, 0] }}
                   transition={{ duration: 6 + i, repeat: Infinity, ease: 'easeInOut', delay: i * 0.8 }}
                 >
-                  <SmartphoneMockup lazy src={screen.src} alt={screen.alt} />
+                  <SmartphoneMockup lazy src={screen.src} srcDark={screen.srcDark} alt={screen.alt} />
                 </motion.div>
               </motion.div>
               <figcaption className="mt-10 max-w-[17rem] text-center">
@@ -78,7 +84,7 @@ export default function AppShowcase() {
           <ul className="flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {SCREENS.map((screen, i) => (
               <li key={screen.title} className="w-[72%] shrink-0 snap-center">
-                <SmartphoneMockup lazy src={screen.src} alt={screen.alt} />
+                <SmartphoneMockup lazy src={screen.src} srcDark={screen.srcDark} alt={screen.alt} />
                 <p className="mt-7 text-lg font-extrabold">
                   <span className="text-brand">{i + 1}.</span> {screen.title}
                 </p>

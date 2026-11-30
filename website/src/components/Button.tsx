@@ -6,8 +6,8 @@ type Variant = 'primary' | 'dark' | 'ghost'
 const styles: Record<Variant, string> = {
   // Vert du logo, texte noir : 7,6:1 de contraste, comme le « bi » du logo.
   primary: 'bg-brand text-ink hover:bg-[#15a249] shadow-[0_8px_24px_-10px_rgba(25,182,83,0.75)]',
-  dark: 'bg-ink text-white hover:bg-[#2a2a2a]',
-  ghost: 'bg-transparent text-ink ring-1 ring-inset ring-ink/15 hover:ring-ink/40 hover:bg-ink/[0.03]',
+  dark: 'bg-ink text-white hover:bg-[#2a2a2a] dark:ring-1 dark:ring-inset dark:ring-white/10',
+  ghost: 'bg-transparent text-fg ring-1 ring-inset ring-fg/15 hover:ring-fg/40 hover:bg-fg/[0.04]',
 }
 
 type Props = {

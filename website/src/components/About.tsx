@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import detailShotDark from '../assets/screenshots/detail-dark.webp'
 import detailShot from '../assets/screenshots/detail.webp'
 import SmartphoneMockup from './SmartphoneMockup'
 
@@ -38,7 +39,7 @@ export default function About() {
             endroit et vous les donne au moment où vous en avez besoin.
           </p>
 
-          <dl className="mt-12 divide-y divide-ink/10 border-y border-ink/10">
+          <dl className="mt-12 divide-y divide-fg/10 border-y border-fg/10">
             {QUESTIONS.map((item, i) => (
               <motion.div
                 key={item.q}
@@ -60,7 +61,7 @@ export default function About() {
               {NETWORKS.map((n) => (
                 <li
                   key={n.name}
-                  className="flex items-center gap-2 rounded-full bg-white py-1.5 pr-3.5 pl-2.5 text-sm font-bold shadow-[0_0_0_1px_rgba(17,17,17,0.07)]"
+                  className="flex items-center gap-2 rounded-full bg-card py-1.5 pr-3.5 pl-2.5 text-sm font-bold shadow-[0_0_0_1px_var(--color-line)]"
                 >
                   <span aria-hidden className="h-2.5 w-2.5 rounded-[3px]" style={{ background: n.color }} />
                   {n.name}
@@ -82,6 +83,7 @@ export default function About() {
             <SmartphoneMockup
               lazy
               src={detailShot}
+              srcDark={detailShotDark}
               alt="L'itinéraire détaillé dans YOONBI : 25 minutes, 400 FCFA, marcher jusqu'à Liberté 6, prendre le B1 direction Petersen et descendre à Place de la Nation"
             />
           </motion.div>

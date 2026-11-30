@@ -42,7 +42,7 @@ export default function WhyYoonbi() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.5 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className={`relative border-t border-ink/10 py-10 pl-7 sm:pl-9 ${i === BENEFITS.length - 1 ? 'border-b' : ''}`}
+              className={`relative border-t border-fg/10 py-10 pl-7 sm:pl-9 ${i === BENEFITS.length - 1 ? 'border-b' : ''}`}
             >
               <motion.span
                 aria-hidden

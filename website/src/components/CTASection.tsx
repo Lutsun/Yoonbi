@@ -8,11 +8,12 @@ export default function CTASection() {
   const shortUrl = appConfig.appUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')
 
   return (
-    <section className="relative overflow-hidden bg-brand py-24 text-ink sm:py-32" aria-labelledby="cta-titre">
+    <section id="essayer" className="relative overflow-hidden bg-brand py-24 text-ink sm:py-32" aria-labelledby="cta-titre">
       <RouteLine
         onLoad={false}
         stroke="#111111"
         stopFill="#19B653"
+        stopStroke="#111111"
         className="pointer-events-none absolute -top-[10%] -right-[18%] h-[130%] w-auto opacity-[0.22] sm:-right-[6%]"
       />
 
@@ -58,7 +59,7 @@ export default function CTASection() {
                 <span className="block text-base font-extrabold tracking-[-0.01em] sm:text-lg">
                   Scannez pour ouvrir YOONBI
                 </span>
-                <span className="mt-1 block text-sm font-semibold whitespace-nowrap text-brand-deep">{shortUrl}</span>
+                <span className="mt-1 block text-sm font-semibold whitespace-nowrap text-[#0d7a37]">{shortUrl}</span>
               </span>
             </a>
           </motion.div>

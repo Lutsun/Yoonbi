@@ -1,4 +1,5 @@
 import About from '../components/About'
+import AppPoster from '../components/AppPoster'
 import AppShowcase from '../components/AppShowcase'
 import CTASection from '../components/CTASection'
 import Features from '../components/Features'
@@ -22,6 +23,7 @@ export default function Home() {
         <About />
         <Features />
         <AppShowcase />
+        <AppPoster />
         <WhyYoonbi />
         <CTASection />
       </main>

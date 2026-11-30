@@ -5,7 +5,7 @@ import { NAV_LINKS } from '../config/navLinks'
 
 export default function Footer() {
   return (
-    <footer className="bg-ink text-white">
+    <footer className="bg-deep text-white dark:border-t dark:border-white/10">
       <div className="mx-auto max-w-7xl px-5 pt-20 pb-10 sm:px-8">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">

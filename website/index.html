@@ -8,7 +8,17 @@
       name="description"
       content="YOONBI vous guide dans les transports en commun de Dakar : arrêts à proximité, itinéraires avec le prix du trajet et guidage pas à pas sur le BRT, Dakar Dem Dikk, Tata AFTU et le TER."
     />
-    <meta name="theme-color" content="#19B653" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d110f" media="(prefers-color-scheme: dark)" />
+    <script>
+      // Thème appliqué avant l'affichage, sans flash : le choix enregistré du
+      // visiteur, sinon celui de son système.
+      try {
+        var t = localStorage.getItem('yoonbi-theme')
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.classList.toggle('dark', t === 'dark')
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />

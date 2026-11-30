@@ -66,7 +66,7 @@ export default function Features() {
 
           {FEATURES.map(({ icon: Icon, title, text, detail }) => (
             <li key={title} className="group relative pl-20 lg:pl-0">
-              <span className="absolute top-0 left-0 grid h-[3.25rem] w-[3.25rem] place-items-center rounded-full border-[3px] border-ink bg-white text-ink transition-colors duration-300 group-hover:bg-brand lg:relative">
+              <span className="absolute top-0 left-0 grid h-[3.25rem] w-[3.25rem] place-items-center rounded-full border-[3px] border-fg bg-surface text-fg transition-colors duration-300 group-hover:border-ink group-hover:bg-brand group-hover:text-ink lg:relative">
                 <Icon size={22} strokeWidth={2.2} aria-hidden />
               </span>
               <h3 className="text-[1.375rem] font-extrabold tracking-[-0.025em] lg:mt-8">{title}</h3>

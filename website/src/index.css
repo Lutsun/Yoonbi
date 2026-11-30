@@ -3,15 +3,26 @@
 /* Identité YOONBI : le vert, le noir et le blanc du logo. Le vert sert aux
    grandes surfaces et aux boutons (toujours avec un texte noir, comme le « bi »
    du logo) ; le vert profond, lisible sur blanc, aux petits textes. */
+/* Mode sombre : la classe « dark » sur <html>, posée avant l'affichage par le
+   script de index.html (choix enregistré, sinon réglage du système). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* « ink » reste le noir du logo dans les deux thèmes (texte des boutons verts,
+   sections noires) ; « fg » et « surface » sont le texte et le fond de la page,
+   qui s'inversent en mode sombre. */
 @theme {
   --color-brand: #19b653;
   --color-brand-deep: #0d7a37;
   --color-brand-wash: #e9f7ee;
   --color-ink: #111111;
+  --color-fg: #111111;
   --color-ink-soft: #464e4a;
-  --color-ink-faint: #7a837e;
+  --color-ink-faint: #737c77;
+  --color-surface: #ffffff;
+  --color-card: #ffffff;
   --color-mist: #f4f7f5;
   --color-line: #e2e8e4;
+  --color-deep: #111111;
 
   --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
@@ -19,6 +30,20 @@
 }
 
 @layer base {
+  .dark {
+    --color-brand-deep: #4fdc86;
+    --color-brand-wash: #133321;
+    --color-fg: #f1f5f2;
+    --color-ink-soft: #b4beb8;
+    --color-ink-faint: #8a958f;
+    --color-surface: #0d110f;
+    --color-card: #171d1a;
+    --color-mist: #121815;
+    --color-line: #26302b;
+    --color-deep: #070908;
+    color-scheme: dark;
+  }
+
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
@@ -31,8 +56,9 @@
   }
 
   body {
-    background: #ffffff;
-    color: var(--color-ink);
+    background: var(--color-surface);
+    color: var(--color-fg);
+    transition: background-color 0.3s ease, color 0.3s ease;
     font-family: var(--font-sans);
     font-feature-settings: 'ss01', 'cv11';
     -webkit-font-smoothing: antialiased;

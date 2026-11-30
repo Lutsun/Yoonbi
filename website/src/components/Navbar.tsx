@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import Button from './Button'
 import Logo from './Logo'
+import ThemeToggle from './ThemeToggle'
 import { NAV_LINKS } from '../config/navLinks'
 
 
@@ -49,7 +50,7 @@ export default function Navbar() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-300 ${
         scrolled || open
-          ? 'bg-white/85 shadow-[0_1px_0_rgba(17,17,17,0.06)] backdrop-blur-xl backdrop-saturate-150'
+          ? 'bg-surface/85 shadow-[0_1px_0_var(--color-line)] backdrop-blur-xl backdrop-saturate-150'
           : 'bg-transparent'
       }`}
     >
@@ -64,7 +65,7 @@ export default function Navbar() {
               <a
                 href={`#${link.id}`}
                 aria-current={active === link.id ? 'true' : undefined}
-                className="group relative rounded-full px-4 py-2 text-[0.9375rem] font-semibold text-ink-soft transition-colors hover:text-ink aria-[current]:text-ink"
+                className="group relative rounded-full px-4 py-2 text-[0.9375rem] font-semibold text-ink-soft transition-colors hover:text-fg aria-[current]:text-fg"
               >
                 {link.label}
                 <span
@@ -79,6 +80,7 @@ export default function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <span className="hidden sm:block">
             <Button>Essayer YOONBI</Button>
           </span>
@@ -88,17 +90,17 @@ export default function Navbar() {
             aria-expanded={open}
             aria-controls="menu-mobile"
             aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
-            className="relative grid h-11 w-11 place-items-center rounded-full ring-1 ring-inset ring-ink/10 md:hidden"
+            className="relative grid h-11 w-11 place-items-center rounded-full ring-1 ring-inset ring-fg/15 md:hidden"
           >
             <motion.span
               aria-hidden
-              className="absolute h-[2px] w-5 rounded-full bg-ink"
+              className="absolute h-[2px] w-5 rounded-full bg-fg"
               animate={open ? { rotate: 45, y: 0 } : { rotate: 0, y: -4 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             />
             <motion.span
               aria-hidden
-              className="absolute h-[2px] w-5 rounded-full bg-ink"
+              className="absolute h-[2px] w-5 rounded-full bg-fg"
               animate={open ? { rotate: -45, y: 0 } : { rotate: 0, y: 4 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             />
@@ -114,7 +116,7 @@ export default function Navbar() {
             animate={{ opacity: 1, height: 'calc(100dvh - 4.25rem)' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden bg-white md:hidden"
+            className="overflow-hidden bg-surface md:hidden"
           >
             <div className="flex h-full flex-col px-5 pt-6 pb-8">
               <ul className="flex flex-col">

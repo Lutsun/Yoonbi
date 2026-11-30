@@ -2,6 +2,8 @@ import type { CSSProperties } from 'react'
 
 type Props = {
   src: string
+  /** Même écran avec l'app en mode sombre, affiché quand le site l'est aussi. */
+  srcDark?: string
   alt: string
   className?: string
   style?: CSSProperties
@@ -12,7 +14,7 @@ type Props = {
 // Un iPhone dessiné en CSS autour d'une vraie capture de l'app. La capture
 // contient déjà l'îlot dynamique et la barre d'état : le cadre n'ajoute que le
 // contour en titane, les boutons latéraux et un léger reflet.
-export default function SmartphoneMockup({ src, alt, className = '', style, lazy = false }: Props) {
+export default function SmartphoneMockup({ src, srcDark, alt, className = '', style, lazy = false }: Props) {
   return (
     <div className={`relative ${className}`} style={style}>
       {/* Boutons latéraux */}
@@ -30,8 +32,20 @@ export default function SmartphoneMockup({ src, alt, className = '', style, lazy
               height={1864}
               loading={lazy ? 'lazy' : 'eager'}
               decoding="async"
-              className="block h-auto w-full"
+              className={`block h-auto w-full ${srcDark ? 'dark:hidden' : ''}`}
             />
+            {srcDark && (
+              <img
+                src={srcDark}
+                alt={alt}
+                width={860}
+                height={1864}
+                // Différée : l'écran du thème non affiché n'est jamais téléchargé.
+                loading="lazy"
+                decoding="async"
+                className="hidden h-auto w-full dark:block"
+              />
+            )}
             {/* Reflet du verre */}
             <span
               aria-hidden
