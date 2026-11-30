@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+
+/* Identité YOONBI : le vert, le noir et le blanc du logo. Le vert sert aux
+   grandes surfaces et aux boutons (toujours avec un texte noir, comme le « bi »
+   du logo) ; le vert profond, lisible sur blanc, aux petits textes. */
+@theme {
+  --color-brand: #19b653;
+  --color-brand-deep: #0d7a37;
+  --color-brand-wash: #e9f7ee;
+  --color-ink: #111111;
+  --color-ink-soft: #464e4a;
+  --color-ink-faint: #7a837e;
+  --color-mist: #f4f7f5;
+  --color-line: #e2e8e4;
+
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background: #ffffff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Les ancres ne se cachent pas sous la barre de navigation collante. */
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--color-brand);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  /* Titres d'affichage : serrés, très gras, comme le mot-symbole du logo. */
+  .display {
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+
+  .lede {
+    color: var(--color-ink-soft);
+    font-size: 1.125rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+}
