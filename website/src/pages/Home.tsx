@@ -1,6 +1,7 @@
 import About from '../components/About'
 import AppPoster from '../components/AppPoster'
 import Download from '../components/Download'
+import Faq from '../components/Faq'
 import FeatureExplorer from '../components/FeatureExplorer'
 import Footer from '../components/Footer'
 import Hero from '../components/Hero'
@@ -25,6 +26,7 @@ export default function Home() {
         <FeatureExplorer />
         <About />
         <AppPoster />
+        <Faq />
         <Download />
       </main>
       <Footer />

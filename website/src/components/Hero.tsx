@@ -1,5 +1,6 @@
-import { Clock3, Wallet } from 'lucide-react'
+import { ChevronRight, Search } from 'lucide-react'
 import { useEffect, useRef } from 'react'
+import { appConfig } from '../config/appConfig'
 import { SCREENS } from '../config/screens'
 import Button from './Button'
 import Phone from './Phone'
@@ -36,8 +37,9 @@ export default function Hero() {
 
   return (
     <section id="accueil" className="overflow-hidden">
-      <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pt-12 pb-20 sm:px-8 sm:pt-20 lg:grid-cols-12 lg:gap-10 lg:pb-28">
-        <div className="lg:col-span-5">
+      <div className="mx-auto grid max-w-7xl items-start gap-14 px-5 pt-10 pb-20 sm:px-8 sm:pt-14 lg:grid-cols-12 lg:gap-10 lg:pb-28">
+        {/* Le texte est calé vers le haut du panneau, pas centré dessus. */}
+        <div className="lg:col-span-5 lg:pt-10">
           <h1
             className="animate-rise text-[clamp(2.75rem,6vw,4.6rem)] leading-[1.03] font-semibold tracking-[-0.045em]"
           >
@@ -53,16 +55,23 @@ export default function Hero() {
               Voir comment ça marche
             </Button>
           </div>
-          <div className="animate-rise mt-10 flex items-center gap-5 text-sm text-fg/60 [animation-delay:0.3s]">
-            <span className="flex items-center gap-2">
-              <Clock3 size={17} className="text-green" aria-hidden />
-              Durée du trajet
+          {/* La barre de recherche de l'app, telle qu'on la voit sur la carte :
+              elle ouvre Yoonbi. */}
+          <a
+            href={appConfig.appUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="animate-rise group mt-10 flex max-w-[28rem] items-center gap-4 rounded-[1.25rem] border border-fg/10 bg-bg p-3 pr-4 shadow-[0_18px_40px_-24px_rgba(17,17,17,0.35)] transition-colors [animation-delay:0.3s] hover:border-green/50"
+          >
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-green/12 text-green-deep">
+              <Search size={20} strokeWidth={2.2} aria-hidden />
             </span>
-            <span className="flex items-center gap-2">
-              <Wallet size={17} className="text-green" aria-hidden />
-              Prix en FCFA
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-lg font-semibold tracking-[-0.02em]">Où allez-vous ?</span>
+              <span className="block text-sm text-fg/55">Bus, correspondances, prix</span>
             </span>
-          </div>
+            <ChevronRight size={20} className="text-fg/40 transition-transform group-hover:translate-x-0.5" aria-hidden />
+          </a>
         </div>
 
         {/* Trois écrans de l'app en éventail, sur un panneau vert pâle, avec les

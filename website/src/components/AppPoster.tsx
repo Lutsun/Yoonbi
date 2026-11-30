@@ -1,9 +1,7 @@
 import { Globe, Smartphone, TabletSmartphone } from 'lucide-react'
 import { useRef, type PointerEvent } from 'react'
 import poster from '../assets/images/yoonbi-affiche.webp'
-import { SCREENS } from '../config/screens'
 import Button from './Button'
-import Phone from './Phone'
 import Reveal from './Reveal'
 
 const STORES = [
@@ -11,8 +9,8 @@ const STORES = [
   { icon: TabletSmartphone, label: 'Android', status: 'Bientôt sur Google Play' },
 ]
 
-// L'affiche officielle de Yoonbi, devant une vraie capture du réseau. Le
-// duo s'incline légèrement sous la souris (rien ne bouge au doigt).
+// L'affiche officielle de Yoonbi, seule, qui s'incline légèrement sous la
+// souris (rien ne bouge au doigt).
 export default function AppPoster() {
   const scene = useRef<HTMLDivElement>(null)
 
@@ -100,25 +98,24 @@ export default function AppPoster() {
               </div>
             </Reveal>
 
-            {/* L'affiche devant une capture réelle du réseau entier. */}
+            {/* L'affiche, seule, avec un halo vert derrière elle. */}
             <Reveal delay={150} className="lg:col-span-6">
-              <div
-                ref={scene}
-                className="relative mx-auto aspect-[5/6] w-full max-w-[30rem] transition-transform duration-300 ease-out [transform-style:preserve-3d]"
-              >
-                <Phone
-                  screen={SCREENS.network}
-                  className="absolute top-[4%] right-[2%] w-[44%] rotate-[8deg] opacity-90"
+              <div className="relative mx-auto w-[78%] max-w-[24rem]">
+                <div
+                  aria-hidden
+                  className="absolute top-1/2 left-1/2 h-[75%] w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-green/40 blur-[80px]"
                 />
-                <img
-                  src={poster}
-                  alt="Affiche Yoonbi : « Trouvez votre chemin, gagnez du temps ! », une main tient un iPhone affichant la carte des arrêts de Dakar, avec la mention « Bientôt disponible »"
-                  width={906}
-                  height={1737}
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute top-0 left-[6%] h-full w-auto -rotate-[4deg] drop-shadow-[0_40px_50px_rgba(0,0,0,0.6)]"
-                />
+                <div ref={scene} className="relative transition-transform duration-300 ease-out">
+                  <img
+                    src={poster}
+                    alt="Affiche Yoonbi : « Trouvez votre chemin, gagnez du temps ! », une main tient un iPhone affichant la carte des arrêts de Dakar, avec la mention « Bientôt disponible »"
+                    width={906}
+                    height={1737}
+                    loading="lazy"
+                    decoding="async"
+                    className="block h-auto w-full -rotate-[3deg] drop-shadow-[0_40px_50px_rgba(0,0,0,0.55)]"
+                  />
+                </div>
               </div>
             </Reveal>
           </div>
