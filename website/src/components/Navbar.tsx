@@ -39,7 +39,7 @@ export default function Navbar() {
         <ul className="hidden items-center gap-8 md:flex">
           {NAV_LINKS.map((link) => (
             <li key={link.id}>
-              <a href={`#${link.id}`} className="text-[0.9375rem] text-fg/60 transition-colors hover:text-fg">
+              <a href={`#${link.id}`} className="text-[0.9375rem] font-medium text-fg/65 transition-colors hover:text-green">
                 {link.label}
               </a>
             </li>

@@ -1,9 +1,12 @@
 import About from '../components/About'
+import AppPoster from '../components/AppPoster'
 import Download from '../components/Download'
 import Features from '../components/Features'
 import Footer from '../components/Footer'
 import Hero from '../components/Hero'
+import Marquee from '../components/Marquee'
 import Navbar from '../components/Navbar'
+import Steps from '../components/Steps'
 
 export default function Home() {
   return (
@@ -17,8 +20,11 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <Marquee />
         <About />
         <Features />
+        <Steps />
+        <AppPoster />
         <Download />
       </main>
       <Footer />

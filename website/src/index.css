@@ -4,36 +4,71 @@
    script de index.html (choix enregistré, sinon réglage du système). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Trois couleurs, comme l'application : le vert de la marque, le noir et le
-   blanc. Les gris ne sont que du noir (ou du blanc) en transparence. « fg » et
-   « bg » s'inversent avec le thème ; « green » ne change jamais. */
+/* Les couleurs de l'application : le vert de la marque, le noir et le blanc,
+   et les couleurs des réseaux telles que l'app les affiche sur la carte et
+   dans la liste des lignes. « fg » et « bg » s'inversent avec le thème. */
 @theme {
   --color-green: #19b653;
+  --color-green-deep: #0d7a37;
   --color-black: #111111;
   --color-white: #ffffff;
   --color-fg: #111111;
   --color-bg: #ffffff;
 
+  --color-brt: #00a99d;
+  --color-ddd: #1d4ed8;
+  --color-aftu: #f59e0b;
+  --color-ter: #7c3aed;
+
   --font-display: 'Sora Variable', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --animate-marquee: marquee 50s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-rise: rise 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @layer base {
   .dark {
     --color-fg: #ffffff;
     --color-bg: #111111;
+    --color-green-deep: #4fdc86;
     color-scheme: dark;
   }
 
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
   }
 
   body {
@@ -55,7 +90,6 @@
     text-wrap: pretty;
   }
 
-  /* Les ancres ne passent pas sous la barre de navigation. */
   section[id] {
     scroll-margin-top: 4.5rem;
   }
@@ -69,5 +103,38 @@
   ::selection {
     background: var(--color-green);
     color: var(--color-black);
+  }
+}
+
+@layer components {
+  /* Apparition au défilement (voir components/Reveal.tsx). */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal[data-shown] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Moins d'animations demandées : tout est affiché, rien ne bouge. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

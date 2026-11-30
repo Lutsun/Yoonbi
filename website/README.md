@@ -4,10 +4,13 @@ Le site vitrine de Yoonbi : une page unique (React, Vite, Tailwind CSS,
 Lucide), indépendante de l'application mobile (`../app`) et de la console
 d'administration (`../admin`).
 
-Il reprend l'identité de l'application : trois couleurs (le vert de la
-marque, le noir et le blanc), les polices Sora et Inter, le mot-symbole
-« Yoon » en vert et « bi » dans la couleur du texte, un thème clair et un
-thème sombre.
+Il reprend l'identité de l'application : le vert de la marque, le noir et le
+blanc, les couleurs des réseaux telles que l'app les affiche (BRT, Dakar Dem
+Dikk, Tata AFTU, TER), les polices Sora et Inter, le mot-symbole « Yoon » en
+vert et « bi » dans la couleur du texte, un thème clair et un thème sombre.
+Les animations (apparition au défilement, téléphones qui flottent, bandeau
+défilant, compteurs) s'arrêtent si le visiteur a demandé moins de mouvement.
+L'affiche officielle est dans `src/assets/images`.
 
 Les écrans montrés dans les téléphones sont de vraies captures de
 l'application, en clair et en sombre (`src/assets/screenshots`, listées dans
