@@ -129,11 +129,18 @@ const LOCATION_BLOCKERS: Partial<
           text: 'Yoonbi n’a pas accès à votre position. Activez-la dans les Réglages pour être guidé.',
           action: 'Ouvrir les Réglages',
         },
-  'services-off': {
-    icon: 'cellular-outline',
-    text: 'La localisation de votre téléphone est coupée. Activez-la dans Réglages › Confidentialité.',
-    action: 'Ouvrir les Réglages',
-  },
+  'services-off':
+    Platform.OS === 'web'
+      ? {
+          icon: 'cellular-outline',
+          text: 'Ce navigateur ne donne pas accès à votre position. Essayez avec Chrome ou Safari à jour.',
+          action: 'Réessayer',
+        }
+      : {
+          icon: 'cellular-outline',
+          text: 'La localisation de votre téléphone est coupée. Activez-la dans Réglages › Confidentialité.',
+          action: 'Ouvrir les Réglages',
+        },
 };
 
 // Accueil : la carte occupe tout l'écran, une seule action mène au
@@ -806,8 +813,12 @@ export default function HomeScreen() {
             styles={styles}
             colors={c}
             icon="locate-outline"
-            text="Position approximative : active « Position exacte » dans les Réglages pour un guidage fiable."
-            onPress={() => Linking.openSettings()}
+            text={
+              Platform.OS === 'web'
+                ? 'Position approximative : activez la localisation de votre appareil pour un guidage plus précis.'
+                : 'Position approximative : activez « Position exacte » dans les Réglages pour un guidage fiable.'
+            }
+            onPress={Platform.OS === 'web' ? undefined : () => Linking.openSettings()}
           />
         )}
         {stopsError && (
