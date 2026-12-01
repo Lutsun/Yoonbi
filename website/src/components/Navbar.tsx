@@ -1,5 +1,5 @@
 import { Menu, Moon, Sun, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NAV_LINKS } from '../config/navLinks'
 import { useTheme } from '../hooks/useTheme'
 import Button from './Button'
@@ -10,16 +10,13 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [current, setCurrent] = useState('accueil')
   const { theme, toggle } = useTheme()
-  const progress = useRef<HTMLSpanElement>(null)
 
-  // Au défilement : la barre de progression verte sous l'en-tête, et le lien
+  // Au défilement : le lien
   // de la section affichée mis en avant. Une seule mise à jour par image.
   useEffect(() => {
     let frame = 0
     const update = () => {
       frame = 0
-      const max = document.documentElement.scrollHeight - window.innerHeight
-      if (progress.current) progress.current.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`
       setScrolled(window.scrollY > 8)
       const middle = window.innerHeight * 0.4
       let found = ''
@@ -56,12 +53,6 @@ export default function Navbar() {
         scrolled || open ? 'border-b border-fg/10' : 'border-b border-transparent'
       }`}
     >
-      <span
-        ref={progress}
-        aria-hidden
-        className="absolute inset-x-0 -bottom-px h-[2px] origin-left bg-green"
-        style={{ transform: 'scaleX(0)' }}
-      />
       <nav aria-label="Navigation principale" className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
         <a href="#accueil" aria-label="Yoonbi, retour à l'accueil" onClick={() => setOpen(false)}>
           <Wordmark className="text-[1.5rem]" />

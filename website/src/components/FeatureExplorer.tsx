@@ -84,7 +84,7 @@ const SCREEN_LIST = TABS.map((t) => t.screen)
 export default function FeatureExplorer() {
   const [active, setActive] = useState(0)
   // Les onglets avancent seuls jusqu'à ce que le visiteur choisisse lui-même.
-  const [auto, setAuto] = useState(true)
+  const [auto, setAuto] = useState(false)
   const [phoneTheme, setPhoneTheme] = useState<PhoneTheme>('auto')
   const siteIsDark = useIsDark()
   const section = useRef<HTMLElement>(null)
@@ -219,19 +219,18 @@ export default function FeatureExplorer() {
         >
           {/* La clé relance l'apparition du texte à chaque changement d'onglet. */}
           <div key={tab.id} className="lg:col-span-5">
-            <span aria-hidden className={`block h-1.5 w-14 rounded-full ${tab.bar} animate-[rise_0.6s_cubic-bezier(0.22,1,0.36,1)_both]`} />
-            <h3 className="mt-8 animate-[rise_0.7s_cubic-bezier(0.22,1,0.36,1)_both] text-[clamp(1.6rem,2.4vw,2.1rem)] leading-[1.1] font-semibold tracking-[-0.035em]">
+            <span aria-hidden className={`block h-1.5 w-14 rounded-full ${tab.bar}`} />
+            <h3 className="mt-8 text-[clamp(1.6rem,2.4vw,2.1rem)] leading-[1.1] font-semibold tracking-[-0.035em]">
               {tab.title}
             </h3>
-            <p className="mt-6 max-w-md animate-[rise_0.7s_cubic-bezier(0.22,1,0.36,1)_0.06s_both] text-lg leading-relaxed text-fg/60">
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-fg/60">
               {tab.text}
             </p>
             <ul className="mt-9 max-w-md border-t border-fg/10">
               {tab.points.map((p, i) => (
                 <li
                   key={p}
-                  className="flex animate-[rise_0.7s_cubic-bezier(0.22,1,0.36,1)_both] items-baseline gap-4 border-b border-fg/10 py-4 text-fg/85"
-                  style={{ animationDelay: `${0.12 + i * 0.06}s` }}
+                  className="flex items-baseline gap-4 border-b border-fg/10 py-4 text-fg/85"
                 >
                   <span className="font-display text-sm font-semibold text-fg/35">0{i + 1}</span>
                   {p}

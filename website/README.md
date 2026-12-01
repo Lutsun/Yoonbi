@@ -8,10 +8,7 @@ Il reprend l'identité de l'application : le vert de la marque, le noir et le
 blanc, les couleurs des réseaux telles que l'app les affiche (BRT, Dakar Dem
 Dikk, Tata AFTU, TER), les polices Sora et Inter, le mot-symbole « Yoon » en
 vert et « bi » dans la couleur du texte, un thème clair et un thème sombre.
-Les animations (défilement amorti avec Lenis, titres dévoilés mot par mot,
-phrase qui s'allume au défilement, section « Comment ça marche » épinglée,
-téléphones qui s'écartent, compteurs) s'arrêtent si le visiteur a demandé
-moins de mouvement.
+Le site reste sobre : pas d'effet au défilement, seulement un léger fondu à l'apparition des sections, désactivé si le visiteur a demandé moins de mouvement.
 L'affiche officielle est dans `src/assets/images`.
 
 Les écrans montrés dans les téléphones sont de vraies captures de

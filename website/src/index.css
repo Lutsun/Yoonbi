@@ -101,6 +101,7 @@
   }
 
   html {
+    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -140,87 +141,13 @@
 }
 
 @layer components {
-  /* Apparition au défilement (voir components/Reveal.tsx). */
+  /* Apparition discrète au défilement : un simple fondu, sans mouvement. */
   .reveal {
     opacity: 0;
-    transform: translateY(28px);
-    transition:
-      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.6s ease-out;
   }
   .reveal[data-shown] {
     opacity: 1;
-    transform: none;
-  }
-
-  /* Titres dévoilés mot par mot : chaque mot remonte derrière un masque
-     (voir components/Words.tsx). */
-  .word {
-    display: inline-block;
-    overflow: hidden;
-    vertical-align: top;
-    padding-bottom: 0.12em;
-    margin-bottom: -0.12em;
-  }
-  .word > span {
-    display: inline-block;
-    transform: translateY(110%);
-    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: calc(var(--i, 0) * 55ms);
-  }
-  [data-shown] .word > span {
-    transform: none;
-  }
-
-  /* Traits de couleur qui se tracent à l'apparition (lignes des réseaux). */
-  .line-draw {
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
-  }
-  [data-shown] .line-draw {
-    transform: none;
-  }
-
-  /* Carte du réseau : lignes tracées puis arrêts, à l'arrivée à l'écran. */
-  .net-line {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    transition: stroke-dashoffset 1.8s cubic-bezier(0.65, 0, 0.35, 1);
-    transition-delay: var(--d, 0ms);
-  }
-  [data-shown] .net-line {
-    stroke-dashoffset: 0;
-  }
-  .net-stop {
-    opacity: 0;
-    transition: opacity 0.5s ease-out;
-    transition-delay: var(--d, 0ms);
-  }
-  [data-shown] .net-stop {
-    opacity: 1;
-  }
-
-  /* Animations en attente tant que leur bloc n'est pas à l'écran. */
-  .play-on-view:not([data-shown]),
-  .play-on-view:not([data-shown]) * {
-    animation-play-state: paused !important;
-  }
-
-  /* Arrêts d'un schéma de ligne, qui apparaissent l'un après l'autre. */
-  .stop-pop {
-    opacity: 0;
-    transform: scale(0.3);
-    transform-box: fill-box;
-    transform-origin: center;
-    transition:
-      opacity 0.4s ease-out,
-      transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-    transition-delay: calc(0.25s + var(--i, 0) * 90ms);
-  }
-  [data-shown] .stop-pop {
-    opacity: 1;
-    transform: none;
   }
 }
 
