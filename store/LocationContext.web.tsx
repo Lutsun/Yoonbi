@@ -50,6 +50,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<LocationStatus>('checking');
   const [position, setPosition] = useState<UserPosition | null>(null);
   const watchId = useRef<number | null>(null);
+  const hasFix = useRef(false);
 
   const accept = useCallback((p: GeolocationPosition) => {
     const next = toPosition(p);
@@ -66,6 +67,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
       }
       return next;
     });
+    hasFix.current = true;
     setStatus('ready');
   }, []);
 
@@ -76,13 +78,19 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
 
   const onError = useCallback(
     (e: GeolocationPositionError) => {
-      if (e.code === e.PERMISSION_DENIED) {
+      // Codes de l'API Geolocation : 1 refusé, 2 indisponible, 3 délai.
+      if (e.code === 1) {
         stop();
+        hasFix.current = false;
         setPosition(null);
         setStatus('denied');
+        return;
       }
-      // Délai dépassé ou signal indisponible : on garde la dernière position et
-      // le suivi continue ; le navigateur réessaie de lui-même.
+      // Indisponible ou délai dépassé alors qu'on n'a encore aucune position
+      // (sur iPhone : localisation coupée pour les sites Safari) : on le dit,
+      // au lieu de rester sur « Recherche de votre position… ». Le suivi
+      // continue : si une position arrive, la carte repart d'elle-même.
+      if (!hasFix.current) setStatus('services-off');
     },
     [stop],
   );
@@ -94,7 +102,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
     }
     setStatus((s) => (s === 'ready' ? s : 'locating'));
     // 1. Une première position rapide, même approximative (réseau, Wi-Fi).
-    geo.getCurrentPosition(accept, onError, { enableHighAccuracy: false, maximumAge: 5 * 60_000, timeout: 10_000 });
+    geo.getCurrentPosition(accept, onError, { enableHighAccuracy: false, maximumAge: 5 * 60_000, timeout: 15_000 });
     // 2. Puis le suivi précis, pour le guidage.
     if (watchId.current == null) {
       watchId.current = geo.watchPosition(accept, onError, {
@@ -125,24 +133,27 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
     if (state === 'granted') start();
     else if (state === 'denied') {
       stop();
+      hasFix.current = false;
       setStatus('denied');
-    } else setStatus('needs-permission');
+    } else if (watchId.current == null && !hasFix.current) {
+      // Safari sur iPhone répond « à demander » même après un « Autoriser »
+      // pour cette visite : tant que le suivi tourne, on ne touche à rien.
+      setStatus('needs-permission');
+    }
   }, [readPermission, start, stop]);
 
-  // Demander la position déclenche la boîte de dialogue du navigateur. Après
-  // un refus, le navigateur ne la réaffiche pas : on relit simplement l'état,
-  // que l'utilisateur a pu rétablir depuis la barre d'adresse.
+  // Demander la position, directement dans le geste de l'utilisateur (sans
+  // vérification préalable, que Safari sur iPhone gère mal) : le navigateur
+  // affiche sa boîte de dialogue s'il le peut, sinon répond « refusé » et le
+  // message explique comment rétablir l'accès.
   const request = useCallback(async () => {
     if (!geo) {
       setStatus('services-off');
       return;
     }
-    if ((await readPermission()) === 'denied') {
-      setStatus('denied');
-      return;
-    }
+    stop();
     start();
-  }, [readPermission, start]);
+  }, [start, stop]);
 
   useEffect(() => {
     evaluate();

@@ -106,6 +106,12 @@ const DEFAULT_REGION: Region = {
   longitudeDelta: 0.03,
 };
 
+// Navigateur d'iPhone ou d'iPad : les réglages de localisation sont ailleurs.
+const IS_IOS_WEB =
+  Platform.OS === 'web' &&
+  typeof navigator !== 'undefined' &&
+  (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
 // Ce que la carte affiche quand elle ne peut pas localiser l'utilisateur.
 const LOCATION_BLOCKERS: Partial<
   Record<LocationStatus, { text: string; action: string; icon: keyof typeof Ionicons.glyphMap }>
@@ -115,13 +121,15 @@ const LOCATION_BLOCKERS: Partial<
     text: 'Autorisez la localisation pour voir où vous êtes et les arrêts autour de vous.',
     action: 'Autoriser',
   },
-  // Dans un navigateur, l'autorisation se rétablit depuis l'icône à gauche de
-  // l'adresse du site — il n'y a pas de Réglages à ouvrir.
+  // Dans un navigateur, l'autorisation se rétablit depuis les réglages du site
+  // (sur iPhone : aussi dans les Réglages du téléphone, pour Safari).
   denied:
     Platform.OS === 'web'
       ? {
           icon: 'location-outline',
-          text: 'Yoonbi n’a pas accès à votre position. Autorisez-la depuis l’icône à gauche de l’adresse du site, puis réessayez.',
+          text: IS_IOS_WEB
+            ? 'Yoonbi n’a pas accès à votre position. Dans Safari, touchez « aA » › Réglages du site web › Localisation › Autoriser, puis réessayez.'
+            : 'Yoonbi n’a pas accès à votre position. Autorisez-la depuis l’icône à gauche de l’adresse du site, puis réessayez.',
           action: 'Réessayer',
         }
       : {
@@ -133,7 +141,9 @@ const LOCATION_BLOCKERS: Partial<
     Platform.OS === 'web'
       ? {
           icon: 'cellular-outline',
-          text: 'Ce navigateur ne donne pas accès à votre position. Essayez avec Chrome ou Safari à jour.',
+          text: IS_IOS_WEB
+            ? 'Position indisponible. Sur iPhone : Réglages › Confidentialité et sécurité › Service de localisation › Sites web Safari › « Lorsque l’app est active », puis réessayez.'
+            : 'Position indisponible. Vérifiez que la localisation de votre appareil est activée, puis réessayez.',
           action: 'Réessayer',
         }
       : {
