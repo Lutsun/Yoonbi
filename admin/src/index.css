@@ -760,3 +760,12 @@ tr[data-clickable] { cursor: pointer; }
 
   .auth-card { padding: 26px 20px; }
 }
+
+/* Les cartes Leaflet empilent leurs calques jusqu'à z-index 1000 : sans
+   contexte d'empilement propre, elles passaient au-dessus du menu latéral,
+   de la barre du haut et des fenêtres sur téléphone. */
+.leaflet-container {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+}
