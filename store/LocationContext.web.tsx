@@ -46,11 +46,77 @@ function toPosition(p: GeolocationPosition): UserPosition {
 
 const geo = typeof navigator !== 'undefined' ? navigator.geolocation : undefined;
 
+// Safari (iPhone, iPad, Mac) garde un refus en mémoire jusqu'au rechargement
+// de la page : même après avoir autorisé la localisation dans les Réglages,
+// une nouvelle demande est refusée aussitôt, sans boîte de dialogue.
+const IS_SAFARI =
+  typeof navigator !== 'undefined' &&
+  /Safari/.test(navigator.userAgent) &&
+  !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Android/.test(navigator.userAgent);
+const IS_IOS =
+  typeof navigator !== 'undefined' &&
+  (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+const RELOADS_TO_RETRY = IS_SAFARI || IS_IOS;
+
+// Marque posée juste avant de recharger la page pour réessayer : au retour,
+// on redemande la position aussitôt.
+const RETRY_KEY = 'yoonbi:geo-retry';
+
+// Le temps minimum pendant lequel « Recherche de votre position… » reste
+// affiché après un appui sur « Réessayer », pour que l'appui se voie.
+const MIN_FEEDBACK_MS = 900;
+// Si le navigateur ne répond jamais (boîte de dialogue ignorée, bug Safari),
+// on rend la main au lieu de chercher indéfiniment.
+const WATCHDOG_MS = 20_000;
+
+function readFlag(key: string): boolean {
+  try {
+    const v = sessionStorage.getItem(key);
+    if (v) sessionStorage.removeItem(key);
+    return v != null;
+  } catch {
+    return false;
+  }
+}
+function writeFlag(key: string) {
+  try {
+    sessionStorage.setItem(key, String(Date.now()));
+  } catch {}
+}
+
 export function LocationProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<LocationStatus>('checking');
   const [position, setPosition] = useState<UserPosition | null>(null);
   const watchId = useRef<number | null>(null);
   const hasFix = useRef(false);
+  // Un refus a déjà été reçu dans cette page (voir IS_SAFARI plus haut).
+  const wasDenied = useRef(false);
+  // Moment du dernier appui sur « Réessayer » : un échec arrivé trop vite
+  // n'est affiché qu'après MIN_FEEDBACK_MS.
+  const tappedAt = useRef(0);
+  const delayed = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const watchdog = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearTimers = useCallback(() => {
+    if (delayed.current) clearTimeout(delayed.current);
+    if (watchdog.current) clearTimeout(watchdog.current);
+    delayed.current = null;
+    watchdog.current = null;
+  }, []);
+
+  // Affiche un état d'échec, pas avant MIN_FEEDBACK_MS après l'appui.
+  const fail = useCallback((next: LocationStatus) => {
+    if (delayed.current) clearTimeout(delayed.current);
+    const wait = Math.max(0, tappedAt.current + MIN_FEEDBACK_MS - Date.now());
+    if (wait === 0) {
+      setStatus(next);
+      return;
+    }
+    delayed.current = setTimeout(() => {
+      delayed.current = null;
+      if (!hasFix.current) setStatus(next);
+    }, wait);
+  }, []);
 
   const accept = useCallback((p: GeolocationPosition) => {
     const next = toPosition(p);
@@ -68,8 +134,10 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
       return next;
     });
     hasFix.current = true;
+    wasDenied.current = false;
+    clearTimers();
     setStatus('ready');
-  }, []);
+  }, [clearTimers]);
 
   const stop = useCallback(() => {
     if (watchId.current != null) geo?.clearWatch(watchId.current);
@@ -82,17 +150,19 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
       if (e.code === 1) {
         stop();
         hasFix.current = false;
+        wasDenied.current = true;
+        if (watchdog.current) clearTimeout(watchdog.current);
         setPosition(null);
-        setStatus('denied');
+        fail('denied');
         return;
       }
       // Indisponible ou délai dépassé alors qu'on n'a encore aucune position
       // (sur iPhone : localisation coupée pour les sites Safari) : on le dit,
       // au lieu de rester sur « Recherche de votre position… ». Le suivi
       // continue : si une position arrive, la carte repart d'elle-même.
-      if (!hasFix.current) setStatus('services-off');
+      if (!hasFix.current) fail('services-off');
     },
-    [stop],
+    [stop, fail],
   );
 
   const start = useCallback(() => {
@@ -111,6 +181,12 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
         timeout: 20_000,
       });
     }
+    // 3. Filet de sécurité : sans aucune réponse, on propose de réessayer.
+    if (watchdog.current) clearTimeout(watchdog.current);
+    watchdog.current = setTimeout(() => {
+      watchdog.current = null;
+      if (!hasFix.current) setStatus((s) => (s === 'locating' || s === 'checking' ? 'needs-permission' : s));
+    }, WATCHDOG_MS);
   }, [accept, onError]);
 
   // État de l'autorisation sans afficher de boîte de dialogue. Sans API
@@ -134,6 +210,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
     else if (state === 'denied') {
       stop();
       hasFix.current = false;
+      wasDenied.current = true;
       setStatus('denied');
     } else if (watchId.current == null && !hasFix.current) {
       // Safari sur iPhone répond « à demander » même après un « Autoriser »
@@ -143,20 +220,39 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
   }, [readPermission, start, stop]);
 
   // Demander la position, directement dans le geste de l'utilisateur (sans
-  // vérification préalable, que Safari sur iPhone gère mal) : le navigateur
-  // affiche sa boîte de dialogue s'il le peut, sinon répond « refusé » et le
-  // message explique comment rétablir l'accès.
+  // vérification préalable, que Safari sur iPhone gère mal). L'appui se voit
+  // toujours : « Recherche de votre position… » s'affiche aussitôt.
   const request = useCallback(async () => {
     if (!geo) {
       setStatus('services-off');
       return;
     }
+    clearTimers();
+    tappedAt.current = Date.now();
+    setStatus((s) => (s === 'ready' ? s : 'locating'));
+
+    // Safari a déjà refusé dans cette page : il refusera encore sans rien
+    // demander, même si l'accès vient d'être rétabli dans les Réglages. Seul
+    // un rechargement efface ce refus ; la demande repart au retour.
+    if (wasDenied.current && RELOADS_TO_RETRY) {
+      writeFlag(RETRY_KEY);
+      setTimeout(() => window.location.reload(), 350);
+      return;
+    }
+
     stop();
     start();
-  }, [start, stop]);
+  }, [clearTimers, start, stop]);
 
   useEffect(() => {
-    evaluate();
+    // Retour d'un rechargement demandé par « Réessayer » : on redemande la
+    // position sans attendre (c'est la suite du geste de l'utilisateur).
+    if (readFlag(RETRY_KEY)) {
+      tappedAt.current = Date.now();
+      start();
+    } else {
+      evaluate();
+    }
 
     // Si l'utilisateur change l'autorisation depuis la barre d'adresse, on
     // suit le changement sans recharger la page.
@@ -179,9 +275,10 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
     return () => {
       perm?.removeEventListener?.('change', onChange);
       document.removeEventListener('visibilitychange', onVisible);
+      clearTimers();
       stop();
     };
-  }, [evaluate, stop]);
+  }, [evaluate, start, stop, clearTimers]);
 
   const precise = position?.accuracy == null || position.accuracy <= PRECISE_METERS;
 
