@@ -40,7 +40,7 @@ export default function Faq() {
             <Words
               id="faq-titre"
               parts={[{ text: 'Questions' }, { text: 'fréquentes.', className: 'text-green' }]}
-              className="text-[clamp(2.4rem,4.6vw,3.8rem)] leading-[1] font-semibold tracking-[-0.05em]"
+              className="text-[clamp(2rem,3.4vw,2.9rem)] leading-[1.05] font-semibold tracking-[-0.045em]"
             />
             <p className="mt-5 max-w-sm text-lg leading-relaxed text-fg/65">
               Ce qu'il faut savoir avant votre premier trajet avec Yoonbi.
@@ -56,7 +56,7 @@ export default function Faq() {
             <Reveal key={item.q} delay={i * 60}>
               <details className="group" open={i === 0}>
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-left [&::-webkit-details-marker]:hidden">
-                  <span className="text-lg font-semibold tracking-[-0.015em] transition-colors group-hover:text-green-deep sm:text-xl">{item.q}</span>
+                  <span className="text-lg font-semibold tracking-[-0.015em] transition-colors group-hover:text-green-deep">{item.q}</span>
                   {/* Un « + » dessiné en deux traits, qui devient « − » à l'ouverture. */}
                   <span aria-hidden className="relative h-4 w-4 shrink-0">
                     <span className="absolute top-1/2 left-0 h-[2px] w-4 -translate-y-1/2 rounded-full bg-fg" />

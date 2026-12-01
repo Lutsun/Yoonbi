@@ -13,7 +13,7 @@ export default function Download() {
           <div className="lg:col-span-7">
             <Words
               parts={[{ text: 'Votre prochain trajet commence ici.' }]}
-              className="max-w-xl text-[clamp(2.6rem,5.6vw,4.75rem)] leading-[1] font-semibold tracking-[-0.05em]"
+              className="max-w-xl text-[clamp(2rem,3.8vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.045em]"
             />
             <p className="mt-6 max-w-md text-lg leading-relaxed text-black/75">
               Découvrez une nouvelle manière de vous déplacer au Sénégal avec Yoonbi.

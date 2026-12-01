@@ -55,10 +55,10 @@ export default function Statement() {
 
   return (
     <section aria-label="Yoonbi en une phrase" className="border-y border-fg/10">
-      <div className="mx-auto max-w-6xl px-5 py-28 sm:px-8 sm:py-40">
+      <div className="mx-auto max-w-5xl px-5 py-24 sm:px-8 sm:py-32">
         <p
           ref={ref}
-          className="font-display text-[clamp(1.9rem,4.6vw,3.9rem)] leading-[1.14] font-semibold tracking-[-0.04em]"
+          className="font-display text-[clamp(1.5rem,3.2vw,2.6rem)] leading-[1.2] font-semibold tracking-[-0.035em]"
           style={{ ['--n' as string]: n }}
         >
           {words.map(({ w, color }, i) => (

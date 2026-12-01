@@ -164,7 +164,7 @@ export default function FeatureExplorer() {
           <Words
             id="fonctionnalites-titre"
             parts={[{ text: 'Explorez' }, { text: "l'application.", className: 'text-green' }]}
-            className="text-[clamp(2.6rem,6vw,5rem)] leading-[1] font-semibold tracking-[-0.05em] lg:col-span-7"
+            className="text-[clamp(2rem,3.8vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.045em] lg:col-span-7"
           />
           <Reveal className="lg:col-span-5">
             <p className="text-lg leading-relaxed text-fg/60">
@@ -220,7 +220,7 @@ export default function FeatureExplorer() {
           {/* La clé relance l'apparition du texte à chaque changement d'onglet. */}
           <div key={tab.id} className="lg:col-span-5">
             <span aria-hidden className={`block h-1.5 w-14 rounded-full ${tab.bar} animate-[rise_0.6s_cubic-bezier(0.22,1,0.36,1)_both]`} />
-            <h3 className="mt-8 animate-[rise_0.7s_cubic-bezier(0.22,1,0.36,1)_both] text-[clamp(2rem,3.4vw,3rem)] leading-[1.05] font-semibold tracking-[-0.045em]">
+            <h3 className="mt-8 animate-[rise_0.7s_cubic-bezier(0.22,1,0.36,1)_both] text-[clamp(1.6rem,2.4vw,2.1rem)] leading-[1.1] font-semibold tracking-[-0.035em]">
               {tab.title}
             </h3>
             <p className="mt-6 max-w-md animate-[rise_0.7s_cubic-bezier(0.22,1,0.36,1)_0.06s_both] text-lg leading-relaxed text-fg/60">

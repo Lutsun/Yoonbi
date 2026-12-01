@@ -133,7 +133,7 @@ export default function HowItWorks() {
           <Words
             id="ccm-titre"
             parts={[{ text: 'Comment ça' }, { text: 'marche.', className: 'text-green' }]}
-            className="text-[clamp(2.6rem,6vw,5rem)] leading-[1] font-semibold tracking-[-0.05em]"
+            className="text-[clamp(2rem,3.8vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.045em]"
           />
           <Reveal>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-fg/60">
@@ -180,7 +180,7 @@ export default function HowItWorks() {
               </ol>
 
               {/* Le texte de l'étape, qui glisse à chaque changement. */}
-              <div className="relative mt-12 h-[24rem]">
+              <div className="relative mt-12 h-[20rem]">
                 {STEPS.map((s, i) => (
                   <div
                     key={s.title}
@@ -193,10 +193,10 @@ export default function HowItWorks() {
                           : 'translate-y-6 opacity-0'
                     }`}
                   >
-                    <span className={`block font-display text-[5.5rem] leading-none font-semibold tracking-[-0.06em] ${s.ink}`}>
+                    <span className={`block font-display text-[3.25rem] leading-none font-semibold tracking-[-0.05em] ${s.ink}`}>
                       0{i + 1}
                     </span>
-                    <h3 className="mt-6 text-[clamp(2rem,3.2vw,2.9rem)] leading-[1.05] font-semibold tracking-[-0.04em]">
+                    <h3 className="mt-5 text-[clamp(1.6rem,2.4vw,2.1rem)] leading-[1.1] font-semibold tracking-[-0.035em]">
                       {s.title}
                     </h3>
                     <p className="mt-5 max-w-md text-lg leading-relaxed text-fg/65">{s.text}</p>
@@ -225,8 +225,8 @@ export default function HowItWorks() {
       <ol className="mx-auto max-w-7xl space-y-16 px-5 pt-14 pb-24 sm:px-8 sm:pb-32 lg:hidden">
         {STEPS.map((s, i) => (
           <Reveal as="li" key={s.title}>
-            <span className={`block font-display text-6xl leading-none font-semibold tracking-[-0.06em] ${s.ink}`}>0{i + 1}</span>
-            <h3 className="mt-4 text-[1.9rem] leading-tight font-semibold tracking-[-0.035em]">{s.title}</h3>
+            <span className={`block font-display text-4xl leading-none font-semibold tracking-[-0.05em] ${s.ink}`}>0{i + 1}</span>
+            <h3 className="mt-3 text-[1.6rem] leading-tight font-semibold tracking-[-0.03em]">{s.title}</h3>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg/65">{s.text}</p>
             <div className={`mt-8 flex justify-center rounded-[2rem] px-6 py-10 ${s.stage}`}>
               <Phone screen={s.screen} className="w-[min(16rem,70vw)]" />

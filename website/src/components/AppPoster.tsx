@@ -44,7 +44,7 @@ export default function AppPoster() {
               <Words
                 id="affiche-titre"
                 parts={[{ text: 'Bientôt dans votre' }, { text: 'poche.', className: 'text-green' }]}
-                className="text-[clamp(2.6rem,5.6vw,4.75rem)] leading-[1] font-semibold tracking-[-0.05em]"
+                className="text-[clamp(2rem,3.8vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.045em]"
               />
               <Reveal>
                 <p className="mt-7 max-w-md text-lg leading-relaxed text-white/65">
