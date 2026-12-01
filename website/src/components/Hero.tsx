@@ -1,33 +1,30 @@
-import { ChevronRight, Search } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { appConfig } from '../config/appConfig'
 import { SCREENS } from '../config/screens'
+import { B1_PATH, B1_STOPS, B1_VIEWBOX } from '../data/b1Route'
 import Button from './Button'
 import Phone from './Phone'
-
-// Les réseaux, avec la couleur que l'app leur donne sur la carte.
-const CHIPS = [
-  { label: 'BRT', color: 'bg-brt', pos: 'top-[7%] left-[4%]', delay: '0.9s' },
-  { label: 'Dakar Dem Dikk', color: 'bg-ddd', pos: 'top-[20%] right-[3%]', delay: '1.05s' },
-  { label: 'Tata AFTU', color: 'bg-aftu', pos: 'bottom-[12%] left-[3%]', delay: '1.2s' },
-  { label: 'TER', color: 'bg-ter', pos: 'bottom-[20%] right-[4%]', delay: '1.35s' },
-]
+import Words from './Words'
 
 export default function Hero() {
-  // Profondeur au défilement : les téléphones latéraux remontent plus vite
-  // que celui du centre. Une variable CSS mise à jour une fois par image.
+  // Au défilement, les deux téléphones latéraux s'écartent et s'inclinent,
+  // celui du centre recule légèrement : une variable CSS (--hp, de 0 à 1)
+  // mise à jour une fois par image.
   const stage = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let frame = 0
     const update = () => {
       frame = 0
-      const p = Math.min(1, window.scrollY / 700)
-      stage.current?.style.setProperty('--hp', String(p))
+      const el = stage.current
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      const p = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / (rect.height + window.innerHeight * 0.6) - 0.35) * 1.8)
+      el.style.setProperty('--hp', p.toFixed(3))
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
     }
+    update()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       window.removeEventListener('scroll', onScroll)
@@ -36,89 +33,94 @@ export default function Hero() {
   }, [])
 
   return (
-    <section id="accueil" className="overflow-hidden">
-      <div className="mx-auto grid max-w-7xl items-start gap-14 px-5 pt-10 pb-20 sm:px-8 sm:pt-14 lg:grid-cols-12 lg:gap-10 lg:pb-28">
-        {/* Le texte est calé vers le haut du panneau, pas centré dessus. */}
-        <div className="lg:col-span-5 lg:pt-10">
-          <h1
-            className="animate-rise text-[clamp(2.75rem,6vw,4.6rem)] leading-[1.03] font-semibold tracking-[-0.045em]"
-          >
-            Le Sénégal se déplace <span className="text-green">autrement.</span>
-          </h1>
-          <p className="animate-rise mt-6 max-w-[34rem] text-lg leading-relaxed text-fg/65 [animation-delay:0.1s] sm:text-xl">
-            Yoonbi vous accompagne dans vos trajets en transport en commun à Dakar : les arrêts autour de vous, le
-            meilleur trajet avec son prix, et le guidage jusqu'à destination.
+    <section id="accueil" className="relative overflow-hidden">
+      <div className="mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-20">
+        <div className="mx-auto max-w-5xl text-center">
+          <Words
+            as="h1"
+            immediate
+            parts={[{ text: 'Le Sénégal se déplace' }, { text: 'autrement.', className: 'text-green' }]}
+            className="text-[clamp(3rem,8.4vw,7.25rem)] leading-[0.98] font-semibold tracking-[-0.055em]"
+          />
+          <p className="animate-rise mx-auto mt-8 max-w-[36rem] text-lg leading-relaxed text-fg/60 [animation-delay:0.45s] sm:text-xl">
+            Les arrêts autour de vous, le meilleur trajet avec son prix et le guidage jusqu'à destination, sur le BRT,
+            Dakar Dem Dikk, Tata AFTU et le TER.
           </p>
-          <div className="animate-rise mt-9 flex flex-col gap-3 [animation-delay:0.2s] sm:flex-row">
+          <div className="animate-rise mt-10 flex flex-col items-center justify-center gap-3 [animation-delay:0.6s] sm:flex-row">
             <Button>Essayer Yoonbi</Button>
             <Button href="#comment-ca-marche" variant="outline">
               Voir comment ça marche
             </Button>
           </div>
-          {/* La barre de recherche de l'app, telle qu'on la voit sur la carte :
-              elle ouvre Yoonbi. */}
-          <a
-            href={appConfig.appUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="animate-rise group mt-10 flex max-w-[28rem] items-center gap-4 rounded-[1.25rem] border border-fg/10 bg-bg p-3 pr-4 shadow-[0_18px_40px_-24px_rgba(17,17,17,0.35)] transition-colors [animation-delay:0.3s] hover:border-green/50"
-          >
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-green/12 text-green-deep">
-              <Search size={20} strokeWidth={2.2} aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-display text-lg font-semibold tracking-[-0.02em]">Où allez-vous ?</span>
-              <span className="block text-sm text-fg/55">Bus, correspondances, prix</span>
-            </span>
-            <ChevronRight size={20} className="text-fg/40 transition-transform group-hover:translate-x-0.5" aria-hidden />
-          </a>
         </div>
 
-        {/* Trois écrans de l'app en éventail, sur un panneau vert pâle, avec les
-            réseaux couverts autour. */}
-        <div className="lg:col-span-7">
-          <div
-            ref={stage}
-            className="relative mx-auto h-[33rem] max-w-[40rem] overflow-hidden rounded-[2.5rem] bg-[#e8f8ee] sm:h-[43rem] dark:bg-[#11261a]"
+        {/* La scène : trois vrais écrans, devant le tracé réel de la ligne B1
+            du BRT qui se dessine au chargement. Les téléphones tiennent en
+            entier, aucune capture n'est coupée. */}
+        <div ref={stage} className="relative mx-auto mt-16 h-[34rem] max-w-5xl sm:mt-20 sm:h-[46rem]">
+          <svg
+            viewBox={B1_VIEWBOX}
+            aria-hidden
+            className="absolute top-[-6%] left-1/2 h-[112%] w-auto -translate-x-1/2 opacity-70 dark:opacity-60"
+            fill="none"
           >
-            {/* Les téléphones tiennent entièrement dans le panneau : aucune
-                capture n'est coupée. */}
-            <div className="absolute inset-x-0 top-8 flex justify-center sm:top-12">
-              <div className="relative w-[13.5rem] sm:w-[16.5rem]">
-                <Phone
-                  screen={SCREENS.lines}
-                  className="animate-rise absolute top-12 right-[60%] hidden w-[86%] -rotate-[8deg] [animation-delay:0.35s] sm:block"
-                  style={{ translate: '0 calc(var(--hp, 0) * -50px)' }}
-                />
-                <Phone
-                  screen={SCREENS.detail}
-                  className="animate-rise absolute top-12 left-[60%] hidden w-[86%] rotate-[8deg] [animation-delay:0.5s] sm:block"
-                  style={{ translate: '0 calc(var(--hp, 0) * -50px)' }}
-                />
-                <Phone
-                  screen={SCREENS.network}
-                  priority
-                  className="animate-rise relative z-10 [animation-delay:0.2s]"
-                  style={{ translate: '0 calc(var(--hp, 0) * 24px)' }}
-                />
+            <path
+              d={B1_PATH}
+              pathLength={1}
+              stroke="var(--color-brt)"
+              strokeOpacity={0.35}
+              strokeWidth={5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray={1}
+              className="animate-[draw_2.6s_cubic-bezier(0.65,0,0.35,1)_0.3s_both]"
+            />
+            {B1_STOPS.map((s, i) => (
+              <circle
+                key={s.name}
+                cx={s.x}
+                cy={s.y}
+                r={7}
+                fill="var(--color-bg)"
+                stroke="var(--color-brt)"
+                strokeOpacity={0.6}
+                strokeWidth={4}
+                className="animate-[rise_0.6s_ease-out_both]"
+                style={{ animationDelay: `${0.4 + (i / B1_STOPS.length) * 2.4}s` }}
+              />
+            ))}
+          </svg>
+
+          {/* Ombre au sol, très douce. */}
+          <div
+            aria-hidden
+            className="absolute bottom-0 left-1/2 h-16 w-[60%] -translate-x-1/2 rounded-[100%] bg-black/15 blur-2xl dark:bg-black/50"
+          />
+
+          <div className="absolute inset-x-0 top-0 flex justify-center">
+            <div className="relative w-[min(15rem,64vw)] sm:w-[19rem]">
+              <div
+                className="absolute top-14 right-[58%] hidden w-[88%] sm:block"
+                style={{
+                  rotate: 'calc(-7deg - var(--hp, 0) * 6deg)',
+                  translate: 'calc(var(--hp, 0) * -70px) calc(var(--hp, 0) * 20px)',
+                }}
+              >
+                <Phone screen={SCREENS.lines} className="animate-rise [animation-delay:0.5s]" />
+              </div>
+              <div
+                className="absolute top-14 left-[58%] hidden w-[88%] sm:block"
+                style={{
+                  rotate: 'calc(7deg + var(--hp, 0) * 6deg)',
+                  translate: 'calc(var(--hp, 0) * 70px) calc(var(--hp, 0) * 20px)',
+                }}
+              >
+                <Phone screen={SCREENS.detail} className="animate-rise [animation-delay:0.65s]" />
+              </div>
+              <div className="relative z-10" style={{ scale: 'calc(1 - var(--hp, 0) * 0.04)' }}>
+                <Phone screen={SCREENS.network} priority className="animate-rise [animation-delay:0.35s]" />
               </div>
             </div>
-
-            {CHIPS.map((chip) => (
-              <span
-                key={chip.label}
-                className={`animate-rise absolute z-20 hidden sm:block ${chip.pos}`}
-                style={{ animationDelay: chip.delay }}
-              >
-                <span
-                  className="animate-float flex items-center gap-2 rounded-full bg-white py-2 pr-4 pl-2.5 text-sm font-semibold text-black shadow-[0_12px_30px_-12px_rgba(17,17,17,0.35)]"
-                  style={{ animationDelay: chip.delay }}
-                >
-                  <span className={`h-3 w-3 rounded-full ${chip.color}`} aria-hidden />
-                  {chip.label}
-                </span>
-              </span>
-            ))}
           </div>
         </div>
       </div>

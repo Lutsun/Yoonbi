@@ -1,6 +1,6 @@
-import { Plus } from 'lucide-react'
 import Button from './Button'
 import Reveal from './Reveal'
+import Words from './Words'
 
 // Réponses fidèles au fonctionnement réel de l'application (tarifs : voir
 // services/fares.ts ; signalements : Profil › Signaler un problème).
@@ -37,12 +37,11 @@ export default function Faq() {
       <div className="mx-auto grid max-w-7xl gap-12 px-5 pb-24 sm:px-8 sm:pb-32 lg:grid-cols-12 lg:gap-16">
         <Reveal className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
-            <h2
+            <Words
               id="faq-titre"
-              className="text-[clamp(2.1rem,4.4vw,3.4rem)] leading-[1.06] font-semibold tracking-[-0.04em]"
-            >
-              Questions <span className="text-green">fréquentes.</span>
-            </h2>
+              parts={[{ text: 'Questions' }, { text: 'fréquentes.', className: 'text-green' }]}
+              className="text-[clamp(2.4rem,4.6vw,3.8rem)] leading-[1] font-semibold tracking-[-0.05em]"
+            />
             <p className="mt-5 max-w-sm text-lg leading-relaxed text-fg/65">
               Ce qu'il faut savoir avant votre premier trajet avec Yoonbi.
             </p>
@@ -57,9 +56,11 @@ export default function Faq() {
             <Reveal key={item.q} delay={i * 60}>
               <details className="group" open={i === 0}>
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-left [&::-webkit-details-marker]:hidden">
-                  <span className="text-lg font-semibold tracking-[-0.01em] sm:text-xl">{item.q}</span>
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-fg/[0.06] transition-[rotate,background-color] duration-300 group-open:rotate-45 group-open:bg-green group-open:text-black">
-                    <Plus size={18} strokeWidth={2.2} aria-hidden />
+                  <span className="text-lg font-semibold tracking-[-0.015em] transition-colors group-hover:text-green-deep sm:text-xl">{item.q}</span>
+                  {/* Un « + » dessiné en deux traits, qui devient « − » à l'ouverture. */}
+                  <span aria-hidden className="relative h-4 w-4 shrink-0">
+                    <span className="absolute top-1/2 left-0 h-[2px] w-4 -translate-y-1/2 rounded-full bg-fg" />
+                    <span className="absolute top-1/2 left-0 h-[2px] w-4 -translate-y-1/2 rotate-90 rounded-full bg-fg transition-[rotate] duration-300 group-open:rotate-0" />
                   </span>
                 </summary>
                 <p className="max-w-2xl pb-7 text-lg leading-relaxed text-fg/65">{item.a}</p>

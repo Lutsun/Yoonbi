@@ -1,9 +1,9 @@
-import { Clock3, MapPin, Navigation, TramFront } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { SCREENS, type Screen } from '../config/screens'
 import Phone from './Phone'
 import Reveal from './Reveal'
+import { scrollToY } from '../lib/smooth'
+import Words from './Words'
 
 type Step = {
   short: string
@@ -11,8 +11,10 @@ type Step = {
   text: string
   screen: Screen
   /** Pastille posée à côté du téléphone : une valeur réelle de l'écran. */
-  note: { icon: LucideIcon; label: string; value: string; side: string }
-  color: string
+  note: { label: string; value: string; side: string }
+  /** Couleur du numéro et du trait de la pastille. */
+  ink: string
+  bar: string
   stage: string
 }
 
@@ -24,8 +26,9 @@ const STEPS: Step[] = [
     title: 'Indiquez votre destination',
     text: 'Votre position sert de point de départ. Tapez un arrêt, un quartier ou un lieu : Yoonbi suggère aussi les arrêts les plus proches, avec la distance à pied.',
     screen: SCREENS.search,
-    note: { icon: MapPin, label: 'Arrêt le plus proche', value: 'Liberté 6, à 192 m', side: 'top-[80%] -left-[24%]' },
-    color: 'bg-green text-black',
+    note: { label: 'Arrêt le plus proche', value: 'Liberté 6, à 192 m', side: 'top-[80%] -left-[24%]' },
+    ink: 'text-green',
+    bar: 'bg-green',
     stage: 'bg-[#e8f8ee] dark:bg-[#10241a]',
   },
   {
@@ -33,8 +36,9 @@ const STEPS: Step[] = [
     title: 'Comparez les trajets',
     text: 'Durée totale, prix, minutes de marche, correspondances : chaque trajet est résumé, et le plus adapté est marqué « Recommandé ».',
     screen: SCREENS.choose,
-    note: { icon: Clock3, label: 'Trajet recommandé', value: '25 min · 400 FCFA', side: 'top-[38%] -right-[24%]' },
-    color: 'bg-brt text-white',
+    note: { label: 'Trajet recommandé', value: '25 min · 400 FCFA', side: 'top-[38%] -right-[24%]' },
+    ink: 'text-brt',
+    bar: 'bg-brt',
     stage: 'bg-[#e3f6f4] dark:bg-[#0c2422]',
   },
   {
@@ -42,8 +46,9 @@ const STEPS: Step[] = [
     title: 'Vérifiez chaque étape',
     text: 'Où marcher, quelle ligne prendre et dans quelle direction, où descendre, combien coûte le ticket : tout est détaillé avant de partir.',
     screen: SCREENS.detail,
-    note: { icon: TramFront, label: 'Prendre le B1', value: 'Direction Petersen', side: 'top-[85%] -left-[24%]' },
-    color: 'bg-ddd text-white',
+    note: { label: 'Prendre le B1', value: 'Direction Petersen', side: 'top-[85%] -left-[24%]' },
+    ink: 'text-ddd dark:text-[#7c9cf5]',
+    bar: 'bg-ddd',
     stage: 'bg-[#e9effd] dark:bg-[#121a33]',
   },
   {
@@ -51,8 +56,9 @@ const STEPS: Step[] = [
     title: 'Laissez-vous guider',
     text: "Yoonbi suit votre position, compte les arrêts restants et vous prévient avant de descendre, jusqu'à « Vous êtes arrivé à destination ».",
     screen: SCREENS.nav,
-    note: { icon: Navigation, label: 'Descendre à Place de la Nation', value: 'Encore 4 arrêts', side: 'top-[46%] -right-[26%]' },
-    color: 'bg-ter text-white',
+    note: { label: 'Descendre à Place de la Nation', value: 'Encore 4 arrêts', side: 'top-[46%] -right-[26%]' },
+    ink: 'text-ter dark:text-[#a78bfa]',
+    bar: 'bg-ter',
     stage: 'bg-[#f1ebfe] dark:bg-[#1c1433]',
   },
 ]
@@ -60,23 +66,16 @@ const STEPS: Step[] = [
 const SCREEN_LIST = STEPS.map((s) => s.screen)
 
 function NoteCard({ step, shown }: { step: Step; shown: boolean }) {
-  const Icon = step.note.icon
   return (
     <div
       aria-hidden={!shown}
-      className={`absolute z-20 w-[13.5rem] rounded-2xl bg-white p-3.5 text-black shadow-[0_24px_50px_-20px_rgba(17,17,17,0.45)] ring-1 ring-black/5 transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`absolute z-20 w-[13rem] overflow-hidden rounded-2xl bg-white py-3.5 pr-4 pl-5 text-black shadow-[0_24px_50px_-20px_rgba(17,17,17,0.45)] ring-1 ring-black/5 transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         step.note.side
       } ${shown ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
     >
-      <div className="flex items-center gap-3">
-        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${step.color}`}>
-          <Icon size={17} strokeWidth={2.2} aria-hidden />
-        </span>
-        <div className="min-w-0">
-          <p className="truncate text-[0.6875rem] font-medium text-black/55">{step.note.label}</p>
-          <p className="truncate text-sm font-semibold">{step.note.value}</p>
-        </div>
-      </div>
+      <span aria-hidden className={`absolute inset-y-0 left-0 w-1.5 ${step.bar}`} />
+      <p className="truncate text-xs text-black/55">{step.note.label}</p>
+      <p className="mt-0.5 truncate font-semibold">{step.note.value}</p>
     </div>
   )
 }
@@ -122,7 +121,7 @@ export default function HowItWorks() {
     if (!el) return
     const top = el.getBoundingClientRect().top + window.scrollY
     const total = el.offsetHeight - window.innerHeight
-    window.scrollTo({ top: top + total * ((i + 0.35) / STEPS.length), behavior: 'smooth' })
+    scrollToY(top + total * ((i + 0.35) / STEPS.length))
   }
 
   const step = STEPS[active]
@@ -130,14 +129,18 @@ export default function HowItWorks() {
   return (
     <section id="comment-ca-marche" aria-labelledby="ccm-titre">
       <div className="mx-auto max-w-7xl px-5 pt-24 sm:px-8 sm:pt-32">
-        <Reveal className="max-w-2xl">
-          <h2 id="ccm-titre" className="text-[clamp(2.1rem,4.4vw,3.4rem)] leading-[1.06] font-semibold tracking-[-0.04em]">
-            Comment ça <span className="text-green">marche ?</span>
-          </h2>
-          <p className="mt-5 text-lg leading-relaxed text-fg/65">
-            Un vrai trajet, de Liberté 6 à la Place de la Nation, tel que vous le vivez dans l'application.
-          </p>
-        </Reveal>
+        <div className="max-w-3xl">
+          <Words
+            id="ccm-titre"
+            parts={[{ text: 'Comment ça' }, { text: 'marche.', className: 'text-green' }]}
+            className="text-[clamp(2.6rem,6vw,5rem)] leading-[1] font-semibold tracking-[-0.05em]"
+          />
+          <Reveal>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-fg/60">
+              Un vrai trajet, de Liberté 6 à la Place de la Nation, tel que vous le vivez dans l'application.
+            </p>
+          </Reveal>
+        </div>
       </div>
 
       {/* Grand écran : scène épinglée. */}
@@ -177,7 +180,7 @@ export default function HowItWorks() {
               </ol>
 
               {/* Le texte de l'étape, qui glisse à chaque changement. */}
-              <div className="relative mt-14 h-[19rem]">
+              <div className="relative mt-12 h-[24rem]">
                 {STEPS.map((s, i) => (
                   <div
                     key={s.title}
@@ -190,10 +193,10 @@ export default function HowItWorks() {
                           : 'translate-y-6 opacity-0'
                     }`}
                   >
-                    <span className={`grid h-14 w-14 place-items-center rounded-2xl font-display text-2xl font-semibold ${s.color}`}>
-                      {i + 1}
+                    <span className={`block font-display text-[5.5rem] leading-none font-semibold tracking-[-0.06em] ${s.ink}`}>
+                      0{i + 1}
                     </span>
-                    <h3 className="mt-7 text-[clamp(2rem,3.2vw,2.9rem)] leading-[1.05] font-semibold tracking-[-0.04em]">
+                    <h3 className="mt-6 text-[clamp(2rem,3.2vw,2.9rem)] leading-[1.05] font-semibold tracking-[-0.04em]">
                       {s.title}
                     </h3>
                     <p className="mt-5 max-w-md text-lg leading-relaxed text-fg/65">{s.text}</p>
@@ -206,14 +209,6 @@ export default function HowItWorks() {
               <div
                 className={`relative mx-auto flex h-[min(46rem,calc(100vh-7rem))] items-center justify-center overflow-hidden rounded-[3rem] transition-colors duration-700 ${step.stage}`}
               >
-                {/* Grand numéro d'étape en filigrane. */}
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute top-7 left-9 font-display text-[6rem] leading-none font-semibold tracking-[-0.06em] text-fg/[0.07]"
-                >
-                  0{active + 1}
-                </span>
-
                 <div className="relative w-[calc((min(46rem,100vh_-_7rem)_-_5rem)/2.11)]">
                   <Phone screens={SCREEN_LIST} active={active} mode="slide" />
                   {STEPS.map((s, i) => (
@@ -230,12 +225,8 @@ export default function HowItWorks() {
       <ol className="mx-auto max-w-7xl space-y-16 px-5 pt-14 pb-24 sm:px-8 sm:pb-32 lg:hidden">
         {STEPS.map((s, i) => (
           <Reveal as="li" key={s.title}>
-            <div className="flex items-center gap-4">
-              <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl font-display text-lg font-semibold ${s.color}`}>
-                {i + 1}
-              </span>
-              <h3 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.035em]">{s.title}</h3>
-            </div>
+            <span className={`block font-display text-6xl leading-none font-semibold tracking-[-0.06em] ${s.ink}`}>0{i + 1}</span>
+            <h3 className="mt-4 text-[1.9rem] leading-tight font-semibold tracking-[-0.035em]">{s.title}</h3>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg/65">{s.text}</p>
             <div className={`mt-8 flex justify-center rounded-[2rem] px-6 py-10 ${s.stage}`}>
               <Phone screen={s.screen} className="w-[min(16rem,70vw)]" />

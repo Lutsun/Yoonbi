@@ -1,6 +1,7 @@
 import QRCode from 'react-qr-code'
 import { appConfig, hasAppUrl } from '../config/appConfig'
 import Reveal from './Reveal'
+import Words from './Words'
 
 export default function Download() {
   const shortUrl = appConfig.appUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')
@@ -10,9 +11,10 @@ export default function Download() {
       <div className="mx-auto max-w-7xl px-5 pb-24 sm:px-8 sm:pb-32">
         <Reveal className="grid items-center gap-12 overflow-hidden rounded-[2.5rem] bg-green p-8 text-black sm:p-12 lg:grid-cols-12 lg:p-16">
           <div className="lg:col-span-7">
-            <h2 className="max-w-lg text-[clamp(2.3rem,5vw,3.9rem)] leading-[1.03] font-semibold tracking-[-0.045em]">
-              Votre prochain trajet commence ici.
-            </h2>
+            <Words
+              parts={[{ text: 'Votre prochain trajet commence ici.' }]}
+              className="max-w-xl text-[clamp(2.6rem,5.6vw,4.75rem)] leading-[1] font-semibold tracking-[-0.05em]"
+            />
             <p className="mt-6 max-w-md text-lg leading-relaxed text-black/75">
               Découvrez une nouvelle manière de vous déplacer au Sénégal avec Yoonbi.
             </p>

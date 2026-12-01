@@ -6,8 +6,8 @@ import FeatureExplorer from '../components/FeatureExplorer'
 import Footer from '../components/Footer'
 import Hero from '../components/Hero'
 import HowItWorks from '../components/HowItWorks'
-import Marquee from '../components/Marquee'
 import Navbar from '../components/Navbar'
+import Statement from '../components/Statement'
 
 export default function Home() {
   return (
@@ -21,7 +21,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <Marquee />
+        <Statement />
         <HowItWorks />
         <FeatureExplorer />
         <About />

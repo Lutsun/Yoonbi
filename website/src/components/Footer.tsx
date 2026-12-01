@@ -11,7 +11,7 @@ const NETWORKS = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-fg/10">
+    <footer className="overflow-hidden border-t border-fg/10">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
@@ -76,6 +76,14 @@ export default function Footer() {
           </p>
         </div>
       </div>
+      {/* Le mot-symbole en très grand, coupé par le bas de la page. */}
+      <p
+        aria-hidden
+        className="-mb-[0.22em] overflow-hidden text-center font-display text-[24vw] leading-[0.85] font-semibold tracking-[-0.07em] select-none"
+      >
+        <span className="text-green">Yoon</span>
+        <span className="text-fg/90">bi</span>
+      </p>
     </footer>
   )
 }
