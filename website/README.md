@@ -36,6 +36,11 @@ npm install
 npm run dev
 ```
 
+## En ligne
+
+Le site est publié sur https://yoonbi-site.vercel.app (projet Vercel
+« yoonbi-site », sans déploiement automatique depuis GitHub).
+
 ## Publier sur Vercel
 
 Créer un projet Vercel avec `website` comme dossier racine (Root Directory),
