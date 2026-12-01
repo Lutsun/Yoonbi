@@ -663,7 +663,13 @@ tr[data-clickable] { cursor: pointer; }
     transition: transform 0.2s ease;
     box-shadow: var(--shadow-lg);
   }
-  .sidebar.open { transform: translateX(0); }
+  .sidebar.open { transform: translate3d(0, 0, 0); }
+  /* Calque propre pour le menu et le voile, au-dessus des cartes. */
+  .sidebar { will-change: transform; }
+  .sidebar-overlay { transform: translateZ(0); }
+  .sidebar:not(.open) { transform: translate3d(-100%, 0, 0); }
+  body.menu-open { overflow: hidden; }
+  body.menu-open .leaflet-container { visibility: hidden; }
   .sidebar-close { display: inline-flex; position: absolute; top: 18px; right: 12px; }
   .sidebar-link { padding: 12px; }
   .sidebar-overlay {

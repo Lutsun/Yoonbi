@@ -28,6 +28,15 @@ export default function Layout() {
     setMenuOpen(false);
   }, [location.pathname]);
 
+  // Menu ouvert sur téléphone : la page derrière ne défile plus, et les cartes
+  // sont masquées (voir body.menu-open dans index.css). Safari sur iPhone peut
+  // dessiner les tuiles d'une carte au-dessus d'un menu fixe, quel que soit son
+  // z-index : les cacher est la seule parade fiable.
+  useEffect(() => {
+    document.body.classList.toggle('menu-open', menuOpen);
+    return () => document.body.classList.remove('menu-open');
+  }, [menuOpen]);
+
   // Sur téléphone, chaque ligne de tableau s'affiche en carte : chaque cellule
   // reprend le titre de sa colonne (data-label, lu par le CSS). Fait ici une
   // fois pour toutes les pages, plutôt que dans chaque tableau.
