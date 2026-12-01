@@ -23,7 +23,7 @@ const QUESTIONS = [
   },
   {
     q: 'Les horaires sont-ils en temps réel ?',
-    a: "Pas encore : Yoonbi ne connaît pas la position des bus en direct. Les durées sont estimées à partir des horaires et des fréquences publiés par chaque réseau.",
+    a: "Pas encore : Yoonbi ne connaît pas la position des bus en direct. Les durées sont estimées à partir des distances, des vitesses moyennes et des fréquences de passage de chaque réseau.",
   },
   {
     q: 'Une information est fausse, que faire ?',

@@ -57,7 +57,7 @@ const TABS: Tab[] = [
     label: 'Une ligne',
     title: 'Horaires, fréquence et arrêts.',
     text: 'Chaque ligne a sa fiche : les heures de service, la fréquence de passage et tous ses arrêts dans l’ordre. Une erreur ? Signalez-la depuis la fiche.',
-    points: ['Les 24 arrêts du B1, de Guédiawaye à Petersen', 'Un bus toutes les 6 minutes en semaine', 'Un signalement en deux gestes'],
+    points: ['Les 24 arrêts du B1, de Guédiawaye à Petersen', 'Un bus toutes les 6 minutes en semaine', 'Un problème signalé depuis la fiche'],
     screen: SCREENS.line,
     bar: 'bg-ddd',
     panel: 'bg-[#e9effd] dark:bg-[#131c35]',

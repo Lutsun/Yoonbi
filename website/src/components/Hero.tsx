@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
-import { SCREENS } from '../config/screens'
-import { B1_PATH, B1_STOPS, B1_VIEWBOX } from '../data/b1Route'
+import { useEffect, useRef } from 'react'
+import photo900 from '../assets/images/yoonbi-brt-900.webp'
+import photo from '../assets/images/yoonbi-brt.webp'
 import Button from './Button'
-import Phone from './Phone'
 import Words from './Words'
 
 // Badges de ligne tels que l'app les affiche (même forme, mêmes couleurs).
@@ -13,25 +12,19 @@ const LINES = [
   { code: 'TER', cls: 'bg-ter text-white' },
 ]
 
+// Le haut de page : un grand cadre noir, la photo à droite qui se fond dans le
+// noir, le texte à gauche. La photo s'ouvre en léger zoom arrière, puis glisse
+// plus lentement que la page au défilement.
 export default function Hero() {
-  const stage = useRef<HTMLDivElement>(null)
-  const [moving, setMoving] = useState(false)
+  const media = useRef<HTMLDivElement>(null)
 
-  // Un petit bus parcourt la vraie ligne B1 une fois le tracé dessiné ; il
-  // reste immobile si le visiteur a demandé moins d'animations.
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const t = setTimeout(() => setMoving(true), 2600)
-    return () => clearTimeout(t)
-  }, [])
-
-  // Au défilement, les téléphones latéraux s'écartent un peu (variable --hp).
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let frame = 0
     const update = () => {
       frame = 0
-      stage.current?.style.setProperty('--hp', Math.min(1, window.scrollY / 600).toFixed(3))
+      const y = Math.min(window.scrollY, 900)
+      media.current?.style.setProperty('translate', `0 ${(y * 0.12).toFixed(1)}px`)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -44,18 +37,61 @@ export default function Hero() {
   }, [])
 
   return (
-    <section id="accueil" className="relative overflow-hidden">
-      {/* Fond : une lueur verte et une trame de points, très légères. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 right-[-10%] h-[44rem] w-[44rem] rounded-full bg-green/15 blur-[120px] dark:bg-green/12" />
-        <div className="absolute inset-0 [background-image:radial-gradient(var(--color-fg)_1px,transparent_1px)] [background-size:26px_26px] opacity-[0.07] [mask-image:radial-gradient(70%_60%_at_70%_40%,black,transparent)]" />
-      </div>
+    <section id="accueil" className="px-3 pt-2 sm:px-5">
+      <div className="relative isolate mx-auto flex max-w-[96rem] flex-col overflow-hidden rounded-[2rem] bg-black text-white sm:rounded-[2.75rem] lg:min-h-[min(54rem,calc(100svh-5.5rem))] lg:flex-row">
+        {/* La photo : en haut sur téléphone, à droite sur grand écran. */}
+        <div className="relative h-[24rem] overflow-hidden sm:h-[32rem] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[68%]">
+          <div
+            ref={media}
+            className="absolute inset-x-0 -top-[18%] bottom-0 will-change-transform lg:[mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.35)_14%,black_42%)]"
+          >
+            <img
+              src={photo}
+              srcSet={`${photo900} 900w, ${photo} 1536w`}
+              sizes="(min-width: 1024px) 68vw, 100vw"
+              alt="Une jeune femme montre l'application Yoonbi sur son téléphone, devant un bus du BRT à Dakar"
+              width={1536}
+              height={1024}
+              fetchPriority="high"
+              className="h-full w-full animate-[heroZoom_2.4s_cubic-bezier(0.22,1,0.36,1)_both] object-cover object-[62%_30%] lg:object-[58%_center]"
+            />
+          </div>
+          {/* Fondus vers le noir : vers le bas sur téléphone, vers la gauche
+              sur grand écran, et un voile en bas pour la carte. */}
+          <div aria-hidden className="absolute inset-x-0 top-0 -bottom-px bg-gradient-to-t from-black via-black/10 to-transparent lg:hidden" />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 hidden h-1/3 bg-gradient-to-t from-black/60 to-transparent lg:block" />
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pt-10 pb-20 sm:px-8 sm:pt-14 lg:min-h-[calc(100vh-4rem)] lg:grid-cols-12 lg:gap-8 lg:py-10">
-        <div className="lg:col-span-5">
+          {/* Une carte de trajet réelle, en verre dépoli, posée sur la photo. */}
+          <div className="absolute right-6 bottom-6 hidden w-[17rem] animate-[rise_0.9s_cubic-bezier(0.22,1,0.36,1)_1.2s_both] rounded-2xl border border-white/15 bg-black/35 p-4 backdrop-blur-xl sm:block lg:right-8 lg:bottom-8">
+            <div className="flex items-center justify-between text-xs text-white/60">
+              <span>Itinéraire recommandé</span>
+              <span className="rounded-md bg-brt px-1.5 py-0.5 font-semibold text-white">B1</span>
+            </div>
+            <p className="mt-3 font-display text-lg leading-snug font-semibold tracking-[-0.02em]">
+              Liberté 6 → Place de la Nation
+            </p>
+            <div className="mt-3 flex gap-5 text-sm text-white/75">
+              <span>
+                <strong className="font-semibold text-white">25</strong> min
+              </span>
+              <span>
+                <strong className="font-semibold text-white">400</strong> FCFA
+              </span>
+              <span>direct</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Lueur verte derrière le texte. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-40 -left-40 h-[36rem] w-[36rem] rounded-full bg-green/25 blur-[140px]"
+        />
+
+        <div className="relative z-10 flex flex-col justify-center px-6 pt-2 pb-10 sm:px-12 sm:pb-14 lg:w-[46%] lg:py-20 lg:pr-0 lg:pl-16 xl:pl-20">
           <a
             href="#fonctionnalites"
-            className="animate-rise inline-flex items-center gap-2.5 rounded-full border border-fg/10 bg-bg/70 py-1.5 pr-4 pl-1.5 text-sm text-fg/70 backdrop-blur transition-colors hover:border-fg/25"
+            className="inline-flex w-fit animate-[rise_0.8s_cubic-bezier(0.22,1,0.36,1)_0.1s_both] items-center gap-2.5 rounded-full border border-white/15 bg-white/5 py-1.5 pr-4 pl-1.5 text-sm text-white/75 backdrop-blur transition-colors hover:border-white/35"
           >
             <span className="rounded-full bg-ter px-2.5 py-0.5 text-xs font-semibold text-white">Nouveau</span>
             Le TER est arrivé dans Yoonbi
@@ -64,118 +100,37 @@ export default function Hero() {
           <Words
             as="h1"
             immediate
-            offset={2}
+            offset={3}
             parts={[{ text: 'Le Sénégal se déplace' }, { text: 'autrement.', className: 'text-green' }]}
-            className="mt-7 text-[clamp(2.6rem,5vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.05em]"
+            className="mt-7 text-[clamp(2.5rem,4.4vw,4.1rem)] leading-[1.02] font-semibold tracking-[-0.05em]"
           />
-          <p className="animate-rise mt-6 max-w-[30rem] text-lg leading-relaxed text-fg/60 [animation-delay:0.45s]">
+          <p className="mt-6 max-w-[28rem] animate-[rise_0.9s_cubic-bezier(0.22,1,0.36,1)_0.5s_both] text-lg leading-relaxed text-white/65">
             Les arrêts autour de vous, le meilleur trajet avec son prix, et le guidage jusqu'à destination dans les
             transports en commun de Dakar.
           </p>
-          <div className="animate-rise mt-9 flex flex-col gap-3 [animation-delay:0.55s] sm:flex-row">
+          <div className="mt-9 flex animate-[rise_0.9s_cubic-bezier(0.22,1,0.36,1)_0.6s_both] flex-col gap-3 sm:flex-row">
             <Button>Essayer Yoonbi</Button>
-            <Button href="#comment-ca-marche" variant="outline">
+            <a
+              href="#comment-ca-marche"
+              className="inline-flex h-12 items-center justify-center rounded-full border border-white/25 px-6 text-[0.9375rem] font-semibold text-white transition-colors hover:border-white/60"
+            >
               Voir comment ça marche
-            </Button>
+            </a>
           </div>
 
-          <div className="animate-rise mt-12 flex items-center gap-4 [animation-delay:0.7s]">
+          <div className="mt-12 flex animate-[rise_0.9s_cubic-bezier(0.22,1,0.36,1)_0.75s_both] items-center gap-4 border-t border-white/10 pt-7">
             <div className="flex gap-1">
               {LINES.map((l) => (
-                <span
-                  key={l.code}
-                  className={`grid h-7 min-w-7 place-items-center rounded-md px-1.5 text-xs font-semibold ${l.cls}`}
-                >
+                <span key={l.code} className={`grid h-7 min-w-7 place-items-center rounded-md px-1.5 text-xs font-semibold ${l.cls}`}>
                   {l.code}
                 </span>
               ))}
             </div>
-            <p className="text-sm leading-snug text-fg/55">
-              <span className="font-semibold text-fg">32 lignes</span> et 122 arrêts
+            <p className="text-sm leading-snug text-white/55">
+              <span className="font-semibold text-white">32 lignes</span> et 122 arrêts
               <br />
               BRT, Dakar Dem Dikk, Tata AFTU et TER
             </p>
-          </div>
-        </div>
-
-        {/* La scène : la vraie ligne B1 du BRT, un bus qui la parcourt, et
-            trois écrans réels de l'app, entièrement visibles. */}
-        <div className="lg:col-span-7">
-          <div
-            ref={stage}
-            className="relative mx-auto h-[34rem] max-w-[42rem] overflow-hidden rounded-[2.75rem] border border-fg/[0.07] bg-gradient-to-b from-[#ecf9f1] to-[#f7fbf9] sm:h-[42rem] lg:h-[min(44rem,calc(100vh-7rem))] dark:from-[#10241a] dark:to-[#0f1512]"
-          >
-            <svg viewBox={B1_VIEWBOX} aria-hidden fill="none" className="absolute top-[-4%] left-1/2 h-[108%] w-auto -translate-x-[46%]">
-              <path
-                d={B1_PATH}
-                pathLength={1}
-                stroke="var(--color-brt)"
-                strokeOpacity={0.4}
-                strokeWidth={6}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeDasharray={1}
-                className="animate-[draw_2.4s_cubic-bezier(0.65,0,0.35,1)_0.2s_both]"
-              />
-              {B1_STOPS.map((s, i) => (
-                <circle
-                  key={s.name}
-                  cx={s.x}
-                  cy={s.y}
-                  r={8}
-                  fill="var(--color-bg)"
-                  stroke="var(--color-brt)"
-                  strokeOpacity={0.7}
-                  strokeWidth={4}
-                  className="animate-[rise_0.5s_ease-out_both]"
-                  style={{ animationDelay: `${0.3 + (i / B1_STOPS.length) * 2.2}s` }}
-                />
-              ))}
-              {moving && (
-                <circle r={15} fill="var(--color-brt)" stroke="var(--color-bg)" strokeWidth={5}>
-                  <animateMotion dur="16s" repeatCount="indefinite" path={B1_PATH} rotate="auto" />
-                </circle>
-              )}
-            </svg>
-
-            <div className="absolute inset-x-0 top-10 flex justify-center sm:top-12">
-              <div className="relative w-[min(14rem,58vw)] sm:w-[16.5rem] lg:w-[min(16.5rem,calc((100vh-14rem)/2.15))]">
-                <div
-                  className="absolute top-12 right-[56%] hidden w-[86%] sm:block"
-                  style={{ rotate: 'calc(-8deg - var(--hp, 0) * 4deg)', translate: 'calc(var(--hp, 0) * -40px) 0' }}
-                >
-                  <Phone screen={SCREENS.lines} className="animate-[rise_1s_cubic-bezier(0.22,1,0.36,1)_0.55s_both]" />
-                </div>
-                <div
-                  className="absolute top-12 left-[56%] hidden w-[86%] sm:block"
-                  style={{ rotate: 'calc(8deg + var(--hp, 0) * 4deg)', translate: 'calc(var(--hp, 0) * 40px) 0' }}
-                >
-                  <Phone screen={SCREENS.detail} className="animate-[rise_1s_cubic-bezier(0.22,1,0.36,1)_0.7s_both]" />
-                </div>
-                <Phone
-                  screen={SCREENS.network}
-                  priority
-                  className="relative z-10 animate-[rise_1.1s_cubic-bezier(0.22,1,0.36,1)_0.35s_both]"
-                />
-
-                {/* Deux cartes reprennent des valeurs réelles de l'app. */}
-                <div className="absolute bottom-[20%] -left-[50%] z-20 hidden w-[12.5rem] animate-[rise_0.8s_cubic-bezier(0.22,1,0.36,1)_1.4s_both] rounded-2xl bg-white p-4 text-black shadow-[0_24px_50px_-20px_rgba(17,17,17,0.4)] ring-1 ring-black/5 lg:block">
-                  <p className="text-xs text-black/50">Liberté 6 → Place de la Nation</p>
-                  <div className="mt-2 flex items-end justify-between">
-                    <p className="font-display text-2xl leading-none font-semibold tracking-[-0.04em]">25 min</p>
-                    <span className="rounded-md bg-brt px-1.5 py-0.5 text-xs font-semibold text-white">B1</span>
-                  </div>
-                  <p className="mt-2 text-sm text-black/60">400 FCFA · direct</p>
-                </div>
-                <div className="absolute top-[22%] -right-[48%] z-20 hidden w-[12rem] animate-[rise_0.8s_cubic-bezier(0.22,1,0.36,1)_1.6s_both] rounded-2xl bg-white p-4 text-black shadow-[0_24px_50px_-20px_rgba(17,17,17,0.4)] ring-1 ring-black/5 lg:block">
-                  <p className="text-xs text-black/50">Descendez à Place de la Nation</p>
-                  <p className="mt-1 font-semibold">Encore 4 arrêts</p>
-                  <span className="mt-3 block h-1 overflow-hidden rounded-full bg-black/10">
-                    <span className="block h-full w-[45%] origin-left animate-[rise_1.4s_ease-out_2s_both] rounded-full bg-brt" />
-                  </span>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
