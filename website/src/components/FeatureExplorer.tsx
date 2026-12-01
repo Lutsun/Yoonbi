@@ -271,6 +271,7 @@ export default function FeatureExplorer() {
                 active={active}
                 theme={phoneTheme}
                 mode="slide"
+                bezel="thin"
                 className="w-[min(17.5rem,72vw,calc((100vh_-_12rem)/2.11))]"
               />
 

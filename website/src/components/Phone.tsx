@@ -12,6 +12,8 @@ type Props = {
   mode?: 'fade' | 'slide'
   /** « auto » suit le thème du site ; « light » / « dark » forcent celui de l'app. */
   theme?: PhoneTheme
+  /** « thin » : contour fin, comme le cadre des captures de l'app. */
+  bezel?: 'regular' | 'thin'
   className?: string
   style?: CSSProperties
   /** Premier écran visible : chargé tout de suite plutôt qu'à l'approche. */
@@ -27,6 +29,7 @@ export default function Phone({
   active = 0,
   mode = 'fade',
   theme = 'auto',
+  bezel = 'regular',
   className = '',
   style,
   priority = false,
@@ -44,10 +47,12 @@ export default function Phone({
 
   return (
     <div
-      className={`rounded-[14%/6.5%] bg-black p-[2.6%] shadow-[0_50px_90px_-40px_rgba(17,17,17,0.55)] ring-1 ring-black/10 dark:shadow-[0_50px_90px_-40px_rgba(0,0,0,0.95)] dark:ring-white/15 ${className}`}
+      className={`${bezel === 'thin' ? 'rounded-[12.8%/5.95%] p-[1.2%]' : 'rounded-[14%/6.5%] p-[2.6%]'} bg-black shadow-[0_50px_90px_-40px_rgba(17,17,17,0.55)] ring-1 ring-black/10 dark:shadow-[0_50px_90px_-40px_rgba(0,0,0,0.95)] dark:ring-white/15 ${className}`}
       style={style}
     >
-      <div className="relative aspect-[860/1864] overflow-hidden rounded-[11.6%/5.35%] bg-black">
+      <div
+        className={`relative aspect-[860/1864] overflow-hidden bg-black ${bezel === 'thin' ? 'rounded-[11.8%/5.45%]' : 'rounded-[11.6%/5.35%]'}`}
+      >
         {list.map((s, i) => {
           const shown = i === active
           const single = s.light === s.dark

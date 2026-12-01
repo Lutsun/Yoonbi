@@ -8,6 +8,8 @@ import lineDark from '../assets/screenshots/line-dark.webp'
 import line from '../assets/screenshots/line.webp'
 import linesDark from '../assets/screenshots/lines-dark.webp'
 import lines from '../assets/screenshots/lines.webp'
+import optionsDark from '../assets/screenshots/options-dark.webp'
+import options from '../assets/screenshots/options.webp'
 import navDark from '../assets/screenshots/nav-dark.webp'
 import networkDark from '../assets/screenshots/network-dark.webp'
 import nav from '../assets/screenshots/nav.webp'
@@ -40,6 +42,11 @@ export const SCREENS = {
     light: choose,
     dark: chooseDark,
     alt: 'Choix du trajet dans Yoonbi : 25 min, 400 FCFA, recommandé, 3 min à pied, le B1, puis 6 min à pied, sans correspondance',
+  },
+  options: {
+    light: options,
+    dark: optionsDark,
+    alt: 'Choix du trajet vers l’UCAD dans Yoonbi : 47 min pour environ 150 FCFA avec la ligne 23 (recommandé), ou 46 min pour environ 550 FCFA avec le B1 puis la ligne 65',
   },
   detail: {
     light: detail,

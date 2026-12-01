@@ -35,8 +35,8 @@ const STEPS: Step[] = [
     short: 'Trajets',
     title: 'Comparez les trajets',
     text: 'Durée totale, prix, minutes de marche, correspondances : chaque trajet est résumé, et le plus adapté est marqué « Recommandé ».',
-    screen: SCREENS.choose,
-    note: { label: 'Trajet recommandé', value: '25 min · 400 FCFA', side: 'top-[38%] -right-[24%]' },
+    screen: SCREENS.options,
+    note: { label: 'Vers l’UCAD, deux trajets', value: '≈ 150 F ou ≈ 550 F', side: 'top-[60%] -right-[24%]' },
     ink: 'text-brt',
     bar: 'bg-brt',
     stage: 'bg-[#e3f6f4] dark:bg-[#0c2422]',
@@ -137,7 +137,7 @@ export default function HowItWorks() {
           />
           <Reveal>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-fg/60">
-              Un vrai trajet, de Liberté 6 à la Place de la Nation, tel que vous le vivez dans l'application.
+              De vrais écrans de Yoonbi, au départ de Liberté 6, tels que vous les vivez dans l'application.
             </p>
           </Reveal>
         </div>
