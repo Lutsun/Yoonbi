@@ -259,12 +259,18 @@ export default function HomeScreen() {
     stepIndexRef.current = 0;
     progressRef.current = { path: null, along: 0 };
     setStepsExpanded(false);
-    const trip = activeTripRef.current;
-    if (!trip) {
+    if (!activeTripRef.current) {
       setNav(null);
       setFollowing(false);
-      return;
     }
+  }, [activeTripId]);
+
+  // Le cadrage attend que la carte soit prête : si cet écran s'ouvre avec un
+  // trajet déjà lancé (recherche ouverte sans passer par Carte), elle n'existe
+  // pas encore et la demande serait perdue.
+  useEffect(() => {
+    const trip = activeTripRef.current;
+    if (!trip || !mapReady) return;
     if (keepCameraRef.current) {
       keepCameraRef.current = false;
       setFollowing(true);
@@ -279,7 +285,7 @@ export default function HomeScreen() {
     }
     const timer = setTimeout(() => setFollowing(true), 1600);
     return () => clearTimeout(timer);
-  }, [activeTripId]);
+  }, [activeTripId, mapReady]);
 
   // Le cœur du guidage : à chaque position, on recalcule l'étape en cours,
   // la distance jusqu'à la prochaine action et le temps restant, en tenant
