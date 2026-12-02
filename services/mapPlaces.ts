@@ -82,6 +82,41 @@ const ALL: MapPlace[] = (placesData.places as RawPlace[]).map((p) => ({
   longitude: p.lo,
 }));
 
+// Suggestions de destination : grands repères de Dakar (marchés, hôpitaux,
+// université, gares, sites), du plus au moins central dans les déplacements.
+// Choisis à la main, coordonnées OpenStreetMap ; chacun est à moins de 1,3 km
+// d'un arrêt du réseau, donc toujours accessible par un trajet Yoonbi.
+const POPULAR: [name: string, area: string, category: PlaceCategory, latitude: number, longitude: number][] = [
+  ['Marché Sandaga', 'Plateau', 'market', 14.669958, -17.437921],
+  ['Place de l’Indépendance', 'Plateau', 'sight', 14.669533, -17.432057],
+  ['Université Cheikh Anta Diop', 'Fann', 'school', 14.687289, -17.464071],
+  ['Aéroport Blaise-Diagne', 'Diass', 'station', 14.664987, -17.073472],
+  ['Sea Plaza', 'Corniche Ouest', 'shopping', 14.693663, -17.474666],
+  ['Monument de la Renaissance', 'Ouakam', 'sight', 14.722147, -17.494965],
+  ['Embarcadère de Gorée', 'Port de Dakar', 'station', 14.67454, -17.430543],
+  ['Marché HLM', 'HLM', 'market', 14.706039, -17.444544],
+  ['Marché Colobane', 'Colobane', 'market', 14.697706, -17.444335],
+  ['Grande Mosquée de Dakar', 'Plateau', 'sight', 14.678213, -17.44246],
+  ['Hôpital Principal', 'Plateau', 'hospital', 14.661282, -17.434785],
+  ['Hôpital de Fann', 'Fann', 'hospital', 14.693197, -17.466617],
+  ['Gare routière des Baux Maraîchers', 'Pikine', 'station', 14.741116, -17.402185],
+  ['Stade Léopold Sédar Senghor', 'Grand Yoff', 'sport', 14.746783, -17.451915],
+  ['Plage de Ngor', 'Ngor', 'sight', 14.750929, -17.514829],
+  ['Musée des Civilisations Noires', 'Plateau', 'sight', 14.677449, -17.435074],
+  ['Parc de Hann', 'Hann', 'sight', 14.725611, -17.433474],
+  ['CICES', 'Foire', 'sight', 14.745424, -17.464045],
+];
+
+export const POPULAR_PLACES: MapPlace[] = POPULAR.map(([name, subtitle, category, latitude, longitude]) => ({
+  id: `popular:${searchKey(name)}`,
+  name,
+  subtitle,
+  category,
+  isPlace: true,
+  latitude,
+  longitude,
+}));
+
 const KEYS = ALL.map((p) => searchKey(p.name));
 
 export type Region = { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number };

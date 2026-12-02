@@ -13,6 +13,7 @@ import React, {
   createContext,
   forwardRef,
   ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useImperativeHandle,
@@ -98,35 +99,75 @@ const Bridge = forwardRef<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map]);
 
+  // Une carte cachée (écran recouvert par un autre) mesure 0 × 0 : Leaflet y
+  // calcule un centre « NaN » et lève une erreur qui vide toute la page. Le
+  // mouvement attend donc que la carte soit visible ; seul le dernier compte.
+  const pendingRef = useRef<(() => void) | null>(null);
+  const move = useCallback(
+    (action: () => void) => {
+      const el = map.getContainer();
+      if (el.clientWidth === 0 || el.clientHeight === 0) {
+        pendingRef.current = action;
+        return;
+      }
+      pendingRef.current = null;
+      map.invalidateSize();
+      action();
+    },
+    [map]
+  );
+
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return;
+    const el = map.getContainer();
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth === 0 || el.clientHeight === 0) return;
+      map.invalidateSize();
+      const action = pendingRef.current;
+      pendingRef.current = null;
+      action?.();
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [map]);
+
   useImperativeHandle(
     ref,
     () => ({
       animateToRegion: (region, duration = 500) => {
-        map.flyToBounds(
-          [
-            [region.latitude - region.latitudeDelta / 2, region.longitude - region.longitudeDelta / 2],
-            [region.latitude + region.latitudeDelta / 2, region.longitude + region.longitudeDelta / 2],
-          ],
-          { duration: duration / 1000 }
+        move(() =>
+          map.flyToBounds(
+            [
+              [region.latitude - region.latitudeDelta / 2, region.longitude - region.longitudeDelta / 2],
+              [region.latitude + region.latitudeDelta / 2, region.longitude + region.longitudeDelta / 2],
+            ],
+            { duration: duration / 1000 }
+          )
         );
       },
       animateCamera: (camera, opts) => {
-        const center = camera.center ? L.latLng(camera.center.latitude, camera.center.longitude) : map.getCenter();
-        map.flyTo(center, camera.zoom ?? map.getZoom(), { duration: (opts?.duration ?? 500) / 1000 });
+        move(() => {
+          const center = camera.center ? L.latLng(camera.center.latitude, camera.center.longitude) : map.getCenter();
+          map.flyTo(center, camera.zoom ?? map.getZoom(), { duration: (opts?.duration ?? 500) / 1000 });
+        });
       },
       fitToCoordinates: (coords, opts) => {
         if (coords.length === 0) return;
-        // Le conteneur a pu changer de taille (bandeau, panneau du trajet).
-        map.invalidateSize();
-        const p = opts?.edgePadding ?? { top: 40, right: 40, bottom: 40, left: 40 };
-        map.fitBounds(L.latLngBounds(coords.map((c) => [c.latitude, c.longitude] as [number, number])), {
-          paddingTopLeft: [p.left, p.top],
-          paddingBottomRight: [p.right, p.bottom],
-          animate: opts?.animated ?? true,
+        move(() => {
+          const p = opts?.edgePadding ?? { top: 40, right: 40, bottom: 40, left: 40 };
+          // Fenêtre basse : les marges ne doivent pas dépasser la carte.
+          const size = map.getSize();
+          const kx = Math.min(1, (size.x * 0.7) / Math.max(1, p.left + p.right));
+          const ky = Math.min(1, (size.y * 0.7) / Math.max(1, p.top + p.bottom));
+          map.fitBounds(L.latLngBounds(coords.map((c) => [c.latitude, c.longitude] as [number, number])), {
+            paddingTopLeft: [p.left * kx, p.top * ky],
+            paddingBottomRight: [p.right * kx, p.bottom * ky],
+            animate: opts?.animated ?? true,
+          });
         });
       },
     }),
-    [map]
+    [map, move]
   );
   return null;
 });

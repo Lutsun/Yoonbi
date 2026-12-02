@@ -106,21 +106,12 @@ const DEFAULT_REGION: Region = {
   longitudeDelta: 0.03,
 };
 
-// Navigateur d'iPhone ou d'iPad : les réglages de localisation sont ailleurs.
-const IS_IOS_WEB =
-  Platform.OS === 'web' &&
-  typeof navigator !== 'undefined' &&
-  (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
-
-const IS_IOS_SAFARI = IS_IOS_WEB && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
-
-// Safari sur Mac : l'autorisation se règle dans le menu Safari.
-const IS_MAC_SAFARI =
-  Platform.OS === 'web' &&
-  !IS_IOS_WEB &&
-  typeof navigator !== 'undefined' &&
-  /Safari/.test(navigator.userAgent) &&
-  !/Chrome|Chromium|Edg|Android/.test(navigator.userAgent);
+// Refusée, coupée ou indisponible : pour l'utilisateur, c'est le même geste.
+const NO_ACCESS = {
+  icon: 'location-outline' as const,
+  text: 'Yoonbi n’a pas accès à votre position. Activez la localisation dans vos paramètres.',
+  action: Platform.OS === 'web' ? 'Réessayer' : 'Ouvrir les Réglages',
+};
 
 // Ce que la carte affiche quand elle ne peut pas localiser l'utilisateur.
 const LOCATION_BLOCKERS: Partial<
@@ -131,40 +122,8 @@ const LOCATION_BLOCKERS: Partial<
     text: 'Autorisez la localisation pour voir où vous êtes et les arrêts autour de vous.',
     action: 'Autoriser',
   },
-  // Dans un navigateur, l'autorisation se rétablit depuis les réglages du site
-  // (sur iPhone : aussi dans les Réglages du téléphone, pour Safari).
-  denied:
-    Platform.OS === 'web'
-      ? {
-          icon: 'location-outline',
-          text: IS_IOS_SAFARI
-            ? 'Safari bloque votre position sur ce site. Touchez l’icône à gauche de l’adresse, puis « ••• ». Tout en bas, mettez Position sur « Autoriser », fermez, puis réessayez.'
-            : IS_IOS_WEB
-            ? 'Yoonbi n’a pas accès à votre position. Autorisez-la pour votre navigateur dans les Réglages de l’iPhone, puis réessayez.'
-            : IS_MAC_SAFARI
-            ? 'Safari bloque votre position sur ce site. Dans le menu Safari › Réglages pour ce site web, mettez Position sur « Autoriser ». Vérifiez aussi Réglages Système › Confidentialité et sécurité › Service de localisation › Safari, puis réessayez.'
-            : 'Yoonbi n’a pas accès à votre position. Autorisez-la depuis l’icône à gauche de l’adresse du site, puis réessayez.',
-          action: 'Réessayer',
-        }
-      : {
-          icon: 'location-outline',
-          text: 'Yoonbi n’a pas accès à votre position. Activez-la dans les Réglages pour être guidé.',
-          action: 'Ouvrir les Réglages',
-        },
-  'services-off':
-    Platform.OS === 'web'
-      ? {
-          icon: 'cellular-outline',
-          text: IS_IOS_WEB
-            ? 'Position indisponible. Sur iPhone : Réglages › Confidentialité et sécurité › Service de localisation › Sites web Safari › « Lorsque l’app est active », puis réessayez.'
-            : 'Position indisponible. Vérifiez que la localisation de votre appareil est activée, puis réessayez.',
-          action: 'Réessayer',
-        }
-      : {
-          icon: 'cellular-outline',
-          text: 'La localisation de votre téléphone est coupée. Activez-la dans Réglages › Confidentialité.',
-          action: 'Ouvrir les Réglages',
-        },
+  denied: NO_ACCESS,
+  'services-off': NO_ACCESS,
 };
 
 // Accueil : la carte occupe tout l'écran, une seule action mène au

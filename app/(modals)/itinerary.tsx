@@ -19,7 +19,7 @@ import { Fonts, Radii, Spacing, Palette } from '../../constants/theme';
 import { useColors } from '../../store/ThemeContext';
 import { getNearbyStops, searchStops } from '../../services/transit';
 import { searchPlaces } from '../../services/places';
-import { searchMapPlaces } from '../../services/mapPlaces';
+import { POPULAR_PLACES, searchMapPlaces } from '../../services/mapPlaces';
 import { searchKey } from '../../utils/text';
 import { planJourney } from '../../services/journey';
 import { useUserLocation } from '../../store/LocationContext';
@@ -176,25 +176,33 @@ export default function ItineraryScreen() {
     return () => clearTimeout(debounceRef.current);
   }, [activeField, originText, destinationText]);
 
-  // Champ vide : on propose Domicile/Travail (destination uniquement — un
-  // trajet démarre presque toujours d'où l'on se trouve, pas de chez soi) et
-  // les arrêts autour de la position réelle.
+  // Champ vide. Destination : Domicile/Travail puis les grands lieux de Dakar
+  // (on cherche où aller, pas un arrêt). Départ : les arrêts autour de soi.
   useEffect(() => {
     const text = activeField === 'origin' ? originText : destinationText;
     if (!activeField || text.trim()) {
       setSuggestions([]);
       return;
     }
-    const shortcuts = activeField === 'destination' ? savedPlaceShortcuts(user) : [];
-    const around = position ?? (originIsUser ? null : origin);
-    if (!around) {
-      setSuggestions(shortcuts);
+    if (activeField === 'destination') {
+      setSuggestions([...savedPlaceShortcuts(user), ...POPULAR_PLACES.filter((p) => p.name !== origin?.name)]);
       return;
     }
+    const around = position ?? origin;
+    if (!around) {
+      setSuggestions([]);
+      return;
+    }
+    // Réponse tardive : ne doit pas remplacer les lieux si l'on est passé au
+    // champ destination entre-temps.
+    let cancelled = false;
     getNearbyStops(around.latitude, around.longitude, 3000)
-      .then((s) => setSuggestions([...shortcuts, ...s.filter((x) => x.id !== origin?.id)].slice(0, 8)))
-      .catch(() => setSuggestions(shortcuts));
-  }, [activeField, originText, destinationText, origin, originIsUser, position, user]);
+      .then((s) => !cancelled && setSuggestions(s.filter((x) => x.id !== origin?.id).slice(0, 8)))
+      .catch(() => !cancelled && setSuggestions([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [activeField, originText, destinationText, origin, position, user]);
 
   const useMyPosition = () => {
     if (locationStatus !== 'ready' && locationStatus !== 'locating') {
@@ -386,7 +394,7 @@ export default function ItineraryScreen() {
         {!!activeField && list.length > 0 && (
           <>
             <Text style={styles.listLabel}>
-              {listIsSuggestions ? 'Suggestions' : 'Arrêts et lieux'}
+              {listIsSuggestions ? (activeField === 'destination' ? 'Lieux populaires à Dakar' : 'Arrêts proches') : 'Arrêts et lieux'}
             </Text>
             {list.map((stop) => (
               <TouchableOpacity
