@@ -112,6 +112,16 @@ const IS_IOS_WEB =
   typeof navigator !== 'undefined' &&
   (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
+const IS_IOS_SAFARI = IS_IOS_WEB && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+
+// Safari sur Mac : l'autorisation se règle dans le menu Safari.
+const IS_MAC_SAFARI =
+  Platform.OS === 'web' &&
+  !IS_IOS_WEB &&
+  typeof navigator !== 'undefined' &&
+  /Safari/.test(navigator.userAgent) &&
+  !/Chrome|Chromium|Edg|Android/.test(navigator.userAgent);
+
 // Ce que la carte affiche quand elle ne peut pas localiser l'utilisateur.
 const LOCATION_BLOCKERS: Partial<
   Record<LocationStatus, { text: string; action: string; icon: keyof typeof Ionicons.glyphMap }>
@@ -127,8 +137,12 @@ const LOCATION_BLOCKERS: Partial<
     Platform.OS === 'web'
       ? {
           icon: 'location-outline',
-          text: IS_IOS_WEB
-            ? 'Yoonbi n’a pas accès à votre position. Dans Safari, touchez « aA » › Réglages du site web › Localisation › Autoriser, puis réessayez.'
+          text: IS_IOS_SAFARI
+            ? 'Safari bloque votre position sur ce site. Touchez l’icône à gauche de l’adresse, puis « ••• ». Tout en bas, mettez Position sur « Autoriser », fermez, puis réessayez.'
+            : IS_IOS_WEB
+            ? 'Yoonbi n’a pas accès à votre position. Autorisez-la pour votre navigateur dans les Réglages de l’iPhone, puis réessayez.'
+            : IS_MAC_SAFARI
+            ? 'Safari bloque votre position sur ce site. Dans le menu Safari › Réglages pour ce site web, mettez Position sur « Autoriser ». Vérifiez aussi Réglages Système › Confidentialité et sécurité › Service de localisation › Safari, puis réessayez.'
             : 'Yoonbi n’a pas accès à votre position. Autorisez-la depuis l’icône à gauche de l’adresse du site, puis réessayez.',
           action: 'Réessayer',
         }
@@ -172,7 +186,7 @@ export default function HomeScreen() {
     resumeLastTrip,
     dismissResumableTrip,
   } = useTrip();
-  const { status, position, precise, request } = useUserLocation();
+  const { status, position, precise, request, retry } = useUserLocation();
   const mapRef = useRef<MapView>(null);
 
   const [stops, setStops] = useState<Stop[]>([]);
@@ -809,7 +823,7 @@ export default function HomeScreen() {
               <Text style={styles.blockerText}>{blocker.text}</Text>
               <TouchableOpacity
                 style={styles.blockerButton}
-                onPress={request}
+                onPress={retry}
                 accessibilityRole="button"
               >
                 <Text style={styles.blockerButtonText}>{blocker.action}</Text>

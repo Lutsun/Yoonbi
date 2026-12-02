@@ -48,6 +48,8 @@ type LocationContextValue = {
    * permet de revenir sur ce choix.
    */
   request: () => Promise<void>;
+  /** « Réessayer » sur la carte (seule la version web fait autre chose que `request`). */
+  retry: () => Promise<void>;
 };
 
 const LocationContext = createContext<LocationContextValue | undefined>(undefined);
@@ -182,7 +184,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
   }, [evaluate, stopWatching]);
 
   const value = useMemo<LocationContextValue>(
-    () => ({ status, position, precise, request }),
+    () => ({ status, position, precise, request, retry: request }),
     [status, position, precise, request]
   );
 

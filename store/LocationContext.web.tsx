@@ -26,6 +26,8 @@ type LocationContextValue = {
   position: UserPosition | null;
   precise: boolean;
   request: () => Promise<void>;
+  /** « Réessayer » sur la carte : peut recharger la page (voir RELOADS_TO_RETRY). */
+  retry: () => Promise<void>;
 };
 
 const LocationContext = createContext<LocationContextValue | undefined>(undefined);
@@ -46,9 +48,10 @@ function toPosition(p: GeolocationPosition): UserPosition {
 
 const geo = typeof navigator !== 'undefined' ? navigator.geolocation : undefined;
 
-// Safari (iPhone, iPad, Mac) garde un refus en mémoire jusqu'au rechargement
-// de la page : même après avoir autorisé la localisation dans les Réglages,
-// une nouvelle demande est refusée aussitôt, sans boîte de dialogue.
+// Safari garde un refus en mémoire jusqu'au rechargement de la page. Après
+// deux refus (vérifié sous iOS 26), il ne redemande plus du tout pour ce site,
+// même rechargé et même si son réglage affiche « Demander » : il faut mettre
+// Position sur « Autoriser » dans le menu de la page, puis recharger.
 const IS_SAFARI =
   typeof navigator !== 'undefined' &&
   /Safari/.test(navigator.userAgent) &&
@@ -231,18 +234,21 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
     tappedAt.current = Date.now();
     setStatus((s) => (s === 'ready' ? s : 'locating'));
 
-    // Safari a déjà refusé dans cette page : il refusera encore sans rien
-    // demander, même si l'accès vient d'être rétabli dans les Réglages. Seul
-    // un rechargement efface ce refus ; la demande repart au retour.
-    if (wasDenied.current && RELOADS_TO_RETRY) {
-      writeFlag(RETRY_KEY);
-      setTimeout(() => window.location.reload(), 350);
-      return;
-    }
-
     stop();
     start();
   }, [clearTimers, start, stop]);
+
+  // Safari a déjà refusé dans cette page : il refusera encore sans rien
+  // demander, même si l'accès vient d'être rétabli. Seul un rechargement efface
+  // ce refus ; la demande repart au retour. Réservé à la carte : ailleurs, un
+  // rechargement effacerait ce que l'utilisateur est en train de saisir.
+  const retry = useCallback(async () => {
+    if (!geo || !wasDenied.current || !RELOADS_TO_RETRY) return request();
+    clearTimers();
+    setStatus('locating');
+    writeFlag(RETRY_KEY);
+    setTimeout(() => window.location.reload(), 350);
+  }, [clearTimers, request]);
 
   useEffect(() => {
     // Retour d'un rechargement demandé par « Réessayer » : on redemande la
@@ -283,8 +289,8 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
   const precise = position?.accuracy == null || position.accuracy <= PRECISE_METERS;
 
   const value = useMemo<LocationContextValue>(
-    () => ({ status, position, precise, request }),
-    [status, position, precise, request],
+    () => ({ status, position, precise, request, retry }),
+    [status, position, precise, request, retry],
   );
 
   return <LocationContext.Provider value={value}>{children}</LocationContext.Provider>;

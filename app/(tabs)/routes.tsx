@@ -295,7 +295,8 @@ const createStyles = (c: Palette) =>
   },
   searchInput: { flex: 1, fontFamily: Fonts.body, fontSize: 14, color: c.ink },
 
-  chipsRow: { flexGrow: 0, height: 56 },
+  // flexShrink: 0 : sinon, dans un navigateur, la longue liste écrase cette rangée.
+  chipsRow: { flexGrow: 0, flexShrink: 0, height: 56 },
   chipsContent: { paddingHorizontal: Spacing.lg, alignItems: 'center', gap: Spacing.xs },
   chip: {
     flexDirection: 'row',
