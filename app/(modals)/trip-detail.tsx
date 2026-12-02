@@ -80,8 +80,11 @@ export default function TripDetailScreen() {
   const handleStart = () => {
     setActiveTrip({ origin, destination, plan });
     // Ferme toute la pile (itinéraire → choix → détail) et rend la main à la
-    // carte, qui prend le relais en mode guidage.
-    router.replace('/(tabs)');
+    // carte, qui prend le relais en mode guidage. Surtout pas `replace` : il
+    // empilerait un second HomeScreen au-dessus du premier, resté monté, et
+    // le guidage tournerait en double. `dismissTo` revient aux onglets déjà
+    // ouverts et affiche Carte, d'où que la recherche ait été lancée.
+    router.dismissTo('/(tabs)');
   };
 
   return (
